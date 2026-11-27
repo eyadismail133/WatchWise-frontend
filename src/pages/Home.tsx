@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, startTransition, Suspense, useEffect, useState } from "react";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { Link } from "react-router";
 import { motion } from "motion/react";
@@ -36,6 +36,8 @@ const GENRE_TINTS = [
   "from-[#f472b6]/35 to-[#e86a5c]/10",
 ];
 
+const INITIAL_SHELF_CARDS = 6;
+
 function TitleShelf({
   items,
   rankStart,
@@ -43,9 +45,24 @@ function TitleShelf({
   items: TitleData[];
   rankStart?: number;
 }) {
+  // Only the first few cards of a shelf fit on screen; build the rest in an
+  // idle, interruptible update so startup does not run one long task.
+  const [showAll, setShowAll] = useState(false);
+  useEffect(() => {
+    if (showAll || items.length <= INITIAL_SHELF_CARDS) return;
+    const reveal = () => startTransition(() => setShowAll(true));
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(reveal, { timeout: 1500 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(reveal, 200);
+    return () => clearTimeout(id);
+  }, [showAll, items.length]);
+  const visible = showAll ? items : items.slice(0, INITIAL_SHELF_CARDS);
+
   return (
     <>
-      {items.map((title, i) => (
+      {visible.map((title, i) => (
         <RowItem key={`${title.mediaType}-${title.id}`}>
           <MovieCard
             title={title}

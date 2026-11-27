@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 
 import { trpc } from "@/providers/trpcClient";
-import { toast } from "sonner";
+import { toast } from "../lib/toast";
 import { useLibraryItem, useInvalidateLibrary } from "@/hooks/useLibrary";
 import { cappedDelay, ease, spring } from "@/lib/motion";
 

@@ -176,3 +176,10 @@ it works where local Lighthouse is blocked by the CDN.
 - Do not put the AdSense `<script>` back in `<head>`; the meta tag verifies the site.
 - Rerun hPanel Page Speed (desktop and mobile) and Analytics → AI visibility
   → Scan again after changes in this area.
+
+Startup budget 2026-11-27: keep the Radix menu (`UserMenu`) and `sonner`
+out of the entry. Code in the startup bundle imports `toast` from
+`src/lib/toast.ts`, not from "sonner". New home sections should render through
+`ScrollRow` (near-viewport gate) or another lazy boundary. Current initial
+closure: 630,450 bytes. Measure mobile with `vite preview` and
+`VITE_PROXY_TARGET` (see README).

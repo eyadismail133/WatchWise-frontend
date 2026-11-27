@@ -128,6 +128,28 @@ export function ScrollRow({
   ...header
 }: ScrollRowProps) {
   const scroller = useRef<HTMLDivElement>(null);
+  // Rows far below the fold keep their skeleton until they come within ~0.75
+  // screens: rendering every card (with its motion hooks) at startup was the
+  // biggest share of main-thread work on phones.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [nearViewport, setNearViewport] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (nearViewport) return;
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setNearViewport(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: "75% 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [nearViewport]);
+  const showSkeleton = isLoading || !nearViewport;
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(false);
 
@@ -145,7 +167,7 @@ export function ScrollRow({
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [update, isLoading, children]);
+  }, [update, isLoading, children, nearViewport]);
 
   const scrollBy = (dir: 1 | -1) => {
     const el = scroller.current;
@@ -153,11 +175,13 @@ export function ScrollRow({
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" });
   };
 
+
   const headingId = header.id ?? `row-${header.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const itemWidth = wide ? "w-[78vw] sm:w-[22rem]" : "w-[38vw] sm:w-44 lg:w-48";
 
   return (
     <section
+      ref={sectionRef}
       aria-labelledby={headingId}
       // Padding keeps card hover lift and arrow buttons inside the paint-contained box.
       className={`cv-auto relative -mx-6 -my-3 px-6 py-3 ${className}`}
@@ -175,7 +199,7 @@ export function ScrollRow({
             onScroll={update}
             className="scrollbar-hide -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 md:-mx-2 md:px-2"
           >
-            {isLoading
+            {showSkeleton
               ? Array.from({ length: skeletonCount }, (_, i) => (
                   <div key={i} className={`flex-shrink-0 snap-start ${itemWidth}`}>
                     <SkeletonCard wide={wide} />

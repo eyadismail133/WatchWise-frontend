@@ -12,7 +12,7 @@ const updateMock = vi.fn();
 const toastError = vi.fn();
 
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ ...authState, user: null, isLoading: false }) }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: (...a: unknown[]) => toastError(...a) } }));
+vi.mock("../lib/toast", () => ({ toast: { success: vi.fn(), error: (...a: unknown[]) => toastError(...a) } }));
 vi.mock("@/providers/trpcClient", () => ({
   trpc: {
     watchlist: {

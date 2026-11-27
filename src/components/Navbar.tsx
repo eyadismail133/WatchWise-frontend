@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   AnimatePresence,
@@ -14,34 +14,25 @@ import {
   BookmarkPlus,
   UserCircle,
   LogIn,
-  LogOut,
   Menu,
   X,
   Rss,
-  SearchIcon,
   User,
   Command as CommandIcon,
   CalendarDays,
 } from "lucide-react";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "./ui/dropdown-menu";
 import { useAuth } from "../hooks/useAuth";
-import { useDebounce } from "../hooks/useDebounce";
 import { trpc } from "../providers/trpcClient";
-import type { UserCardUser } from "./UserCard";
 import { ease, spring } from "../lib/motion";
 // 200px-wide WebP (6 kB) instead of the 677px PNG (98 kB); shown at h-9.
 import logoWatchWise from "../../assets/WatchWise_logo_nav.webp";
 
 // The command palette (cmdk + search UI) is only downloaded the first time it opens.
+// The signed-in account menu (Radix dropdown + popper) loads on demand.
+const UserMenu = lazy(() => import("./UserMenu"));
+
 const QuickSearch = lazy(() =>
   import("./QuickSearch").then((m) => ({ default: m.QuickSearch })),
 );
@@ -63,15 +54,11 @@ type NavbarProps = {
 
 export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
   const location = useLocation();
-  const navigate = useNavigate();
   const { user, isLoading, isAuthenticated, logout } = useAuth();
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [userSearch, setUserSearch] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
   if (paletteOpen && !paletteLoaded) setPaletteLoaded(true);
   const [scrolled, setScrolled] = useState(false);
-  const debouncedSearch = useDebounce(userSearch, 300);
 
   const { scrollY } = useScroll();
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 24));
@@ -96,11 +83,6 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
     enabled: isAuthenticated,
   });
 
-  const { data: searchResults } = trpc.user.searchUsers.useQuery(
-    { q: debouncedSearch, limit: 5 },
-    { enabled: debouncedSearch.length >= 1 },
-  );
-
   const isActive = (href: string) => {
     if (href === "/") return location.pathname === "/";
     return location.pathname.startsWith(href);
@@ -109,12 +91,6 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
   const avatarSrc = profile?.image ?? profile?.avatar ?? user?.image ?? "";
   const displayName = profile?.name ?? user?.name ?? user?.email ?? "";
   const username = profile?.username;
-
-  const handleUserResultClick = (uname: string) => {
-    setDropdownOpen(false);
-    setUserSearch("");
-    navigate(`/u/${uname}`);
-  };
 
   return (
     <motion.header
@@ -218,136 +194,9 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
           {isLoading ? (
             <div className="h-8 w-8 animate-pulse rounded-full bg-muted" />
           ) : isAuthenticated && user ? (
-            <DropdownMenu
-              open={dropdownOpen}
-              onOpenChange={(open) => {
-                setDropdownOpen(open);
-                if (!open) setUserSearch("");
-              }}
-            >
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-white/5"
-                >
-                  <Avatar className="h-8 w-8 ring-2 ring-[#d4a843]/30">
-                    <AvatarImage src={avatarSrc} alt={displayName} className="object-cover" />
-                    <AvatarFallback className="bg-[#d4a843]/20 text-xs text-[#d4a843]">
-                      {displayName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="hidden max-w-[120px] truncate text-sm font-medium sm:block">
-                    {displayName}
-                  </span>
-                </button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent
-                align="end"
-                className="w-64 p-0"
-                onInteractOutside={() => setDropdownOpen(false)}
-              >
-                <div
-                  className="flex cursor-pointer items-center gap-3 rounded-t-md px-3 py-3 hover:bg-muted/50"
-                  onClick={() => username && handleUserResultClick(username)}
-                >
-                  <Avatar className="h-10 w-10 shrink-0">
-                    <AvatarImage src={avatarSrc} alt={displayName} className="object-cover" />
-                    <AvatarFallback className="bg-[#d4a843]/20 text-sm font-bold text-[#d4a843]">
-                      {displayName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold">{displayName}</p>
-                    {username ? (
-                      <p className="truncate text-xs text-muted-foreground">@{username}</p>
-                    ) : (
-                      <p className="text-xs text-[#d4a843]">Set a username →</p>
-                    )}
-                  </div>
-                  <User className="ml-auto h-4 w-4 shrink-0 text-muted-foreground" />
-                </div>
-
-                <DropdownMenuSeparator className="my-0" />
-
-                <div className="space-y-1 px-2 py-2">
-                  <div className="relative">
-                    <SearchIcon className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-                    <Input
-                      placeholder="Find users..."
-                      aria-label="Find users"
-                      value={userSearch}
-                      onChange={(e) => setUserSearch(e.target.value)}
-                      className="h-8 border-border/50 bg-muted/30 pl-8 text-sm focus-visible:ring-[#d4a843]/30"
-                      onKeyDown={(e) => e.stopPropagation()}
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                  </div>
-
-                  {debouncedSearch.length >= 1 && (
-                    <div className="max-h-48 space-y-0.5 overflow-y-auto">
-                      {searchResults?.items && searchResults.items.length > 0 ? (
-                        searchResults.items.map((u: UserCardUser) => (
-                          <button
-                            key={u.id}
-                            type="button"
-                            className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted/50"
-                            onClick={() => u.username && handleUserResultClick(u.username)}
-                          >
-                            <Avatar className="h-7 w-7 shrink-0">
-                              <AvatarImage src={u.image ?? u.avatar ?? ""} alt={u.name} className="object-cover" />
-                              <AvatarFallback className="bg-[#d4a843]/20 text-xs text-[#d4a843]">
-                                {u.name.charAt(0).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
-                            <div className="min-w-0">
-                              <p className="truncate text-sm font-medium">{u.name}</p>
-                              {u.username && (
-                                <p className="truncate text-xs text-muted-foreground">@{u.username}</p>
-                              )}
-                            </div>
-                          </button>
-                        ))
-                      ) : (
-                        <p className="py-2 text-center text-xs text-muted-foreground">No users found</p>
-                      )}
-                    </div>
-                  )}
-                </div>
-
-                <DropdownMenuSeparator className="my-0" />
-
-                <div className="p-1">
-                  <DropdownMenuItem asChild>
-                    <Link to="/taste">
-                      <UserCircle className="mr-2 h-4 w-4" />
-                      Taste Profile
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/watchlist">
-                      <BookmarkPlus className="mr-2 h-4 w-4" />
-                      Watchlist
-                    </Link>
-                  </DropdownMenuItem>
-                </div>
-
-                <DropdownMenuSeparator className="my-0" />
-
-                <div className="p-1">
-                  <DropdownMenuItem
-                    className="cursor-pointer text-destructive focus:text-destructive"
-                    onClick={() => {
-                      setDropdownOpen(false);
-                      logout();
-                    }}
-                  >
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sign out
-                  </DropdownMenuItem>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <Suspense fallback={<UserMenuButton avatarSrc={avatarSrc} displayName={displayName} />}>
+              <UserMenu avatarSrc={avatarSrc} displayName={displayName} username={username} onLogout={logout} />
+            </Suspense>
           ) : (
             <Link to="/login">
               <Button
@@ -419,5 +268,24 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
         </Suspense>
       )}
     </motion.header>
+  );
+}
+
+/** Same look as the menu trigger, shown while UserMenu loads. */
+function UserMenuButton({ avatarSrc, displayName }: { avatarSrc: string; displayName: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Account menu"
+      className="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-white/5"
+    >
+      <Avatar className="h-8 w-8 ring-2 ring-[#d4a843]/30">
+        <AvatarImage src={avatarSrc} alt={displayName} className="object-cover" />
+        <AvatarFallback className="bg-[#d4a843]/20 text-xs text-[#d4a843]">
+          {displayName.charAt(0).toUpperCase()}
+        </AvatarFallback>
+      </Avatar>
+      <span className="hidden max-w-[120px] truncate text-sm font-medium sm:block">{displayName}</span>
+    </button>
   );
 }

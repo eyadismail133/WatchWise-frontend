@@ -511,3 +511,29 @@ added per-page JSON-LD (`WebPage`/`AboutPage`/`ContactPage`, `FAQPage` with the
 10 FAQ items, `Article` on guides) for the "several schema types" check. Still
 open: Organization completeness (needs `VITE_CONTACT_EMAIL`) and an MCP Server
 Card (no MCP server exists).
+
+## Mobile startup and MCP card: 2026-11-27
+
+Measured locally with Lighthouse mobile (simulated throttling) against a
+production build served by `vite preview`, with `/api` forwarded to the live API
+(`VITE_PROXY_TARGET=https://watchwise-api.eioverse.com`). Median of 3–5 runs:
+
+| Step | Score | TBT |
+| --- | --- | --- |
+| Before | ~60 | ~970 ms |
+| Rows render near the viewport only (`ScrollRow`) | ~67 | ~510 ms |
+| Shelves build 6 cards first, the rest in an idle transition | ~69 | ~450 ms |
+| Account menu (Radix dropdown) lazy-loaded as `UserMenu` | ~72 | ~410 ms |
+| `sonner` and the Toaster loaded on demand (`src/lib/toast.ts`) | ~74 | ~390 ms |
+
+Also: the app CSS loads as a self-applying preload (`vite.config.ts` plugin;
+`main.tsx` keeps the splash until it applies), the splash shows the hero
+backdrop as soon as its URL is known, and the AdSense fallback timer is 8 s.
+Initial closure: 630,450 bytes (204 kB gzip), down from 721,449.
+
+`scripts/prerender.mjs` now writes `/.well-known/mcp/server-card.json` (and
+`/.well-known/mcp.json`) describing the backend's read-only MCP server at
+`<VITE_BACKEND_URL>/api/mcp`, and puts `VITE_CONTACT_EMAIL` on the contact page
+(`mailto:`) and in the Organization JSON-LD.
+Checks: build + prerender, bundle check, lint, 38 tests, `typecheck:contract`,
+`git diff --check`.

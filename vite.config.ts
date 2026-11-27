@@ -1,11 +1,28 @@
 /// <reference types="vitest/config" />
 import path from "node:path";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+
+// The app CSS must not block the first paint: until React mounts, the screen is
+// the inline-styled boot splash. Load the stylesheet as a preload that applies
+// itself; src/main.tsx keeps the splash up until it has loaded (no unstyled flash).
+const nonBlockingAppCss: Plugin = {
+  name: "non-blocking-app-css",
+  apply: "build",
+  transformIndexHtml: {
+    order: "post",
+    handler: (html) =>
+      html.replace(
+        /<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/,
+        `<link rel="preload" as="style" crossorigin href="$1" data-app-css onload="this.onload=null;this.rel='stylesheet'">` +
+          `<noscript><link rel="stylesheet" crossorigin href="$1"></noscript>`,
+      ),
+  },
+};
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), nonBlockingAppCss],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
@@ -44,7 +61,9 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost:3000",
+        // VITE_PROXY_TARGET lets `vite preview` measure a production build
+        // against a deployed API; the default is the local backend.
+        target: process.env.VITE_PROXY_TARGET || "http://localhost:3000",
         changeOrigin: true,
       },
     },

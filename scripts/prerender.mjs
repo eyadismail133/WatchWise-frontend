@@ -105,7 +105,10 @@ const routes = [
     path: "/contact",
     title: "Contact",
     description: "Contact the WatchWise team about your account, privacy requests, incorrect information or partnerships.",
-    body: "<h1>Contact WatchWise</h1><p>Questions, feedback, privacy requests and bug reports are welcome. Bugs can be reported on GitHub at github.com/eyadismail133/WatchWise-frontend/issues. For wrong title details, edit the entry on The Movie Database (themoviedb.org); changes appear on WatchWise automatically.</p>",
+    body:
+      "<h1>Contact WatchWise</h1><p>Questions, feedback, privacy requests and bug reports are welcome." +
+      (CONTACT_EMAIL ? ` Email <a href="mailto:${esc(CONTACT_EMAIL)}">${esc(CONTACT_EMAIL)}</a>.` : "") +
+      " Bugs can be reported on GitHub at github.com/eyadismail133/WatchWise-frontend/issues. For wrong title details, edit the entry on The Movie Database (themoviedb.org); changes appear on WatchWise automatically.</p>",
   },
   {
     path: "/calendar",
@@ -274,6 +277,33 @@ if (SITE_URL) {
   fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemap);
   fs.appendFileSync(path.join(DIST, "robots.txt"), `Sitemap: ${SITE_URL}/sitemap.xml\n`);
   fs.writeFileSync(path.join(DIST, "llms.txt"), llmsTxt());
+  // MCP server card describing the backend's public read-only MCP server
+  // (WatchWise-backend src/mcp.ts). Written only when the API origin is known.
+  const API_URL = (process.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+  if (API_URL) {
+    const card = {
+      $schema: "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+      version: "1.0",
+      protocolVersion: "2025-06-18",
+      serverInfo: { name: "watchwise", title: "WatchWise", version: "1.0.0" },
+      description:
+        "Read-only movie and TV discovery tools: search titles, list what is trending and read a title's details (data from TMDB).",
+      websiteUrl: `${SITE_URL}/`,
+      documentationUrl: `${SITE_URL}/llms.txt`,
+      transport: { type: "streamable-http", endpoint: `${API_URL}/api/mcp` },
+      capabilities: { tools: { listChanged: false } },
+      authentication: { required: false },
+      tools: [
+        { name: "search_titles", description: "Search movies or TV shows by name." },
+        { name: "get_trending", description: "List titles trending today or this week." },
+        { name: "get_title_details", description: "Read a title's synopsis, genres, rating, runtime and cast." },
+      ],
+    };
+    const json = `${JSON.stringify(card, null, 2)}\n`;
+    fs.mkdirSync(path.join(DIST, ".well-known", "mcp"), { recursive: true });
+    fs.writeFileSync(path.join(DIST, ".well-known", "mcp", "server-card.json"), json);
+    fs.writeFileSync(path.join(DIST, ".well-known", "mcp.json"), json);
+  }
   console.log(`Prerendered ${written} routes, 404.html, Markdown twins, llms.txt and sitemap.xml for ${SITE_URL}`);
 } else {
   console.log(`Prerendered ${written} routes (set VITE_SITE_URL to also emit sitemap.xml and canonical links)`);
