@@ -158,3 +158,8 @@ Performance record 2026-11-27: request right-sized TMDB images (`w185` for small
 thumbnails, `w342` for cards, `srcset` for backdrops) and keep the hero backdrop
 `fetchpriority="high"`. Hostinger's CDN blocks automated Chrome, so measure the
 live site from a real browser or a local `vite preview`.
+
+Speed workflow 2026-11-27: mark only render-critical queries with
+`trpc: { context: { skipBatch: true } }`; everything else should batch. Rerun
+hPanel → Performance → Page Speed (desktop and mobile) after performance changes;
+it works where local Lighthouse is blocked by the CDN.

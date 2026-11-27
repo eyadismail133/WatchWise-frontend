@@ -19,10 +19,19 @@
     <link rel="icon" type="image/png" href="./assets/WatchWise_favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts load without blocking the first paint; text shows in a fallback font until they arrive. -->
     <link
-      rel="stylesheet"
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      onload="this.onload=null;this.rel=&quot;stylesheet&quot;"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap"
+      />
+    </noscript>
     <!-- Images load without CORS, so this preconnect must not use crossorigin. -->
     <link rel="preconnect" href="https://image.tmdb.org" />
     <!-- API calls send credentials (CORS), so this one does. -->

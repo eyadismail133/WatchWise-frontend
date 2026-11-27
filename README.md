@@ -442,3 +442,25 @@ Not changed: AdSense scripts (about 220 kB, already async); Hostinger server
 cache is off (HTML is revalidated, assets are hashed and cached for a year).
 Checks: build + prerender, bundle check (initial closure 727,937 bytes), lint,
 34 tests (new hero artwork test), `typecheck:contract`, `git diff --check`.
+
+## hPanel speed test and fixes: 2026-11-27
+
+Hostinger's Page Speed test (Lighthouse) before these fixes: desktop 65 (LCP
+2.0 s, TBT 450 ms), mobile 46 (FCP 3.3 s, LCP 7.1 s, TBT 780 ms). hPanel's
+vulnerability scan flagged `@trpc/server` 11.17.0. Changes:
+
+- `@trpc/client`, `@trpc/react-query` and `@trpc/server` upgraded to 11.32.2.
+- `src/providers/trpc.tsx` uses `splitLink`: queries with
+  `context: { skipBatch: true }` go out alone. The home hero's trending query uses
+  it, so the largest paint no longer waits for the nine other home queries.
+- Google Fonts CSS is preloaded and applied on load instead of blocking render
+  (`display=swap`; `<noscript>` fallback).
+- `public/.htaccess`: hashed assets get `Cache-Control: public,
+  max-age=31536000, immutable` (Hostinger served JS and images with 7 days), and
+  HSTS so repeat visitors skip the http to https redirect.
+
+AdSense stays a plain async `<script>` in `<head>`: without a
+`google-adsense-account` meta tag, that snippet is what AdSense verification
+looks for, so deferring it could affect approval.
+Checks: build + prerender, bundle check (initial closure 719,419 bytes), lint,
+34 tests, `typecheck:contract`, `tsc -b`, `git diff --check`.

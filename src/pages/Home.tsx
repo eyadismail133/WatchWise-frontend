@@ -64,7 +64,11 @@ export default function Home() {
   const [trendType, setTrendType] = useState<"all" | "movie" | "tv">("all");
   const [topType, setTopType] = useState<"movie" | "tv">("movie");
 
-  const hero = trpc.movie.trending.useQuery({ timeWindow: "day" });
+  // The hero is the largest paint: fetch it alone instead of inside the big batch.
+  const hero = trpc.movie.trending.useQuery(
+    { timeWindow: "day" },
+    { trpc: { context: { skipBatch: true } } },
+  );
   const trending = trpc.movie.trending.useQuery({ timeWindow: trendWindow, mediaType: trendType });
   const top10 = trpc.movie.trending.useQuery({ timeWindow: "week", mediaType: "movie" });
   const nowPlaying = trpc.movie.list.useQuery({ mediaType: "movie", category: "now_playing" });

@@ -1,4 +1,4 @@
-import { httpBatchLink } from "@trpc/client";
+import { httpBatchLink, httpLink, splitLink } from "@trpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import superjson from "superjson";
@@ -16,17 +16,25 @@ const queryClient = new QueryClient({
     },
   },
 });
+const linkOptions = {
+  url: `${apiUrl}/api/trpc`,
+  transformer: superjson,
+  fetch(input: RequestInfo | URL, init?: RequestInit) {
+    return globalThis.fetch(input, {
+      ...(init ?? {}),
+      credentials: "include",
+    });
+  },
+};
+
 const trpcClient = trpc.createClient({
   links: [
-    httpBatchLink({
-      url: `${apiUrl}/api/trpc`,
-      transformer: superjson,
-      fetch(input, init) {
-        return globalThis.fetch(input, {
-          ...(init ?? {}),
-          credentials: "include",
-        });
-      },
+    // Queries marked `context: { skipBatch: true }` (the home hero) get their own
+    // request, so they are not held back by the slowest query in a batch.
+    splitLink({
+      condition: (op) => op.context.skipBatch === true,
+      true: httpLink(linkOptions),
+      false: httpBatchLink(linkOptions),
     }),
   ],
 });
