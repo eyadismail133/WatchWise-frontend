@@ -149,3 +149,7 @@ no extra rule. Production builds for Hostinger set `VITE_BACKEND_URL` and
 Change record (Claude, directly at the user's request; the Antigravity and
 GPT-6.1 Sol relay was not run): added `public/.htaccess` and README hosting notes.
 See README for the checks run.
+
+Dependency update 2026-11-27 (Claude, relay not run): keep `strictNullChecks`
+enabled; Better Auth 1.7 client inference collapses to `never` without it.
+Current initial-closure figure is 727,660 bytes.

@@ -412,3 +412,14 @@ routes and sitemap), `check:bundle` pass, lint clean, 33 Vitest tests pass,
 Not yet verified: the rewrite rules on the live Hostinger server and the
 cross-subdomain login (both need the deployment). The Antigravity/Sol relay was
 not run for this change.
+
+## Dependency security update: 2026-11-27
+
+`npm audit fix` upgraded `better-auth` 1.6.11 → 1.7.28 and other packages.
+Better Auth 1.7 client types need `strictNullChecks`, which is now on in
+`tsconfig.app.json` (it caught nothing new beyond nullable list items, fixed in the
+backend contract). Contract snapshot regenerated. Checks: build + prerender,
+bundle check pass (initial closure 727,660 bytes, up from 716,220 mainly from the
+newer auth client), lint, 33 tests, `typecheck:contract`, `git diff --check`.
+Remaining audit item: `zod` 3 via the `zod-v3` alias, which needs the Zod 4
+contract migration.
