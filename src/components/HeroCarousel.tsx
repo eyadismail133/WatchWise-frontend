@@ -14,6 +14,13 @@ import { ease } from "../lib/motion";
 
 const SLIDE_MS = 7000;
 
+/** Phones get the 780px TMDB backdrop, wide screens the 1280px one. */
+function backdropSrcSet(url: string): string | undefined {
+  const size = url.match(/\/t\/p\/(w780|w1280)\//)?.[1];
+  if (!size) return undefined;
+  return [780, 1280].map((w) => `${url.replace(`/${size}/`, `/w${w}/`)} ${w}w`).join(", ");
+}
+
 interface HeroCarouselProps {
   slides: TitleData[];
   isLoading?: boolean;
@@ -101,7 +108,11 @@ export function HeroCarousel({ slides, isLoading }: HeroCarouselProps) {
             {background && (
               <img
                 src={background}
+                srcSet={backdropSrcSet(background)}
+                sizes="100vw"
                 alt=""
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-cover object-[center_20%]"
               />
             )}
@@ -273,8 +284,9 @@ export function HeroCarousel({ slides, isLoading }: HeroCarouselProps) {
               >
                 {s.poster_path && (
                   <img
-                    src={s.poster_path}
+                    src={s.poster_path.replace("/w500/", "/w185/")}
                     alt=""
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 )}

@@ -38,7 +38,8 @@ import { useDebounce } from "../hooks/useDebounce";
 import { trpc } from "../providers/trpcClient";
 import type { UserCardUser } from "./UserCard";
 import { ease, spring } from "../lib/motion";
-import logoWatchWise from "../../assets/WatchWise_logo.png";
+// 200px-wide WebP (6 kB) instead of the 677px PNG (98 kB); shown at h-9.
+import logoWatchWise from "../../assets/WatchWise_logo_nav.webp";
 
 // The command palette (cmdk + search UI) is only downloaded the first time it opens.
 const QuickSearch = lazy(() =>
@@ -158,6 +159,8 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
             <motion.img
               src={logoWatchWise}
               alt="WatchWise logo"
+              width={66}
+              height={36}
               whileHover={{ rotate: -8, scale: 1.08 }}
               transition={spring.bouncy}
               className="h-9 w-auto object-contain"

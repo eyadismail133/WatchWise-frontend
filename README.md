@@ -423,3 +423,22 @@ bundle check pass (initial closure 727,660 bytes, up from 716,220 mainly from th
 newer auth client), lint, 33 tests, `typecheck:contract`, `git diff --check`.
 Remaining audit item: `zod` 3 via the `zod-v3` alias, which needs the Zod 4
 contract migration.
+
+## Performance pass: 2026-11-27
+
+Measured in a real Chrome on the live Hostinger site (Lighthouse and PageSpeed
+could not run: Hostinger's CDN returns 403 to automated Chrome, and the public
+PageSpeed API quota was exhausted). Findings and fixes:
+
+| Finding | Fix |
+| --- | --- |
+| Navbar logo 98 kB PNG (677 px) shown at 66x36; same file used as favicon | `assets/WatchWise_logo_nav.webp` (200 px, 6 kB) and `assets/WatchWise_favicon.png` (64 px, 2.4 kB) |
+| Hero rail thumbnails loaded TMDB `w500` posters to show them at 56 to 96 px | Rail uses `w185` |
+| Hero backdrop always `w1280`, even on phones | `srcset` with `w780`/`w1280`, `sizes="100vw"`, `fetchpriority="high"` |
+| `image.tmdb.org` preconnect had `crossorigin`, which images do not use, so it was wasted | Plain preconnect; added a credentialed preconnect to `VITE_BACKEND_URL` |
+| API data on the critical path: 0.5 s warm, 2.6 to 3 s cold | Backend now edge-caches public TMDB batches (see backend README) |
+
+Not changed: AdSense scripts (about 220 kB, already async); Hostinger server
+cache is off (HTML is revalidated, assets are hashed and cached for a year).
+Checks: build + prerender, bundle check (initial closure 727,937 bytes), lint,
+34 tests (new hero artwork test), `typecheck:contract`, `git diff --check`.

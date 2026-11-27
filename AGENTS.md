@@ -153,3 +153,8 @@ See README for the checks run.
 Dependency update 2026-11-27 (Claude, relay not run): keep `strictNullChecks`
 enabled; Better Auth 1.7 client inference collapses to `never` without it.
 Current initial-closure figure is 727,660 bytes.
+
+Performance record 2026-11-27: request right-sized TMDB images (`w185` for small
+thumbnails, `w342` for cards, `srcset` for backdrops) and keep the hero backdrop
+`fetchpriority="high"`. Hostinger's CDN blocks automated Chrome, so measure the
+live site from a real browser or a local `vite preview`.

@@ -70,6 +70,16 @@ describe("HeroCarousel", () => {
     expect(screen.getByRole("heading", { level: 1, name: "First Light" })).not.toBeNull();
   });
 
+  it("serves right-sized artwork: responsive backdrop and small rail posters", () => {
+    const { container } = renderHero();
+    const backdrop = container.querySelector('img[fetchpriority="high"]');
+    expect(backdrop?.getAttribute("srcset")).toBe(
+      "https://image.tmdb.org/t/p/w780/1.jpg 780w, https://image.tmdb.org/t/p/w1280/1.jpg 1280w",
+    );
+    const railPoster = screen.getByRole("button", { name: "Show Second Wind" }).querySelector("img");
+    expect(railPoster?.getAttribute("src")).toBe("https://image.tmdb.org/t/p/w185/2.jpg");
+  });
+
   it("shows a skeleton, not the old intro, while loading", () => {
     renderHero({ slides: [], isLoading: true });
     expect(screen.queryByText(/Right now\./)).toBeNull();
