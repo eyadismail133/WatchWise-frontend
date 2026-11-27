@@ -183,3 +183,6 @@ out of the entry. Code in the startup bundle imports `toast` from
 `ScrollRow` (near-viewport gate) or another lazy boundary. Current initial
 closure: 630,450 bytes. Measure mobile with `vite preview` and
 `VITE_PROXY_TARGET` (see README).
+
+Search Console 2026-11-28: never delete or rename `public/google*.html`
+(ownership verification). It is a real file, so `.htaccess` serves it as is.
