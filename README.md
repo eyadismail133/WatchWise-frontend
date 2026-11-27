@@ -26,7 +26,7 @@ Better Auth, cmdk, and Vitest.
 | `src/lib/motion.ts` | Shared motion tokens (easings, springs, variants, page transition) |
 | `src/components/motion/` | Reveal, SegmentedControl (`layoutId` pill), ScrollProgress, AnimatedNumber |
 | `src/components/title/` | Detail-page sections: SectionNav scroll-spy, WatchProviders, ReviewCard, SeasonGuide |
-| `vercel.json`, `public/_redirects` | Hosting route fallback |
+| `vercel.json`, `public/_redirects`, `public/.htaccess` | Hosting route fallback (Vercel, Netlify, Apache/LiteSpeed e.g. Hostinger) |
 
 ## Local setup
 
@@ -88,6 +88,27 @@ origins for auth. Static hosting does not inherit Vite's proxy. Without an API
 reverse proxy, build with an explicit backend origin. Vercel rewrites browser
 paths to `index.html`, not `/api` to the backend; other hosts need an equivalent
 SPA fallback. Deployment is a separate authorized action.
+
+### Hostinger (or any Apache/LiteSpeed static host)
+
+`public/.htaccess` is copied into `dist/` and does what `vercel.json` does:
+serve real files, then prerendered pages (`/about` → `about.html`,
+`/guides/:slug` → `guides/:slug.html`), then fall back to `index.html`. Hashed
+assets get long cache lifetimes; HTML is revalidated.
+
+Planned production layout (the main domain hosts a separate portfolio):
+
+| Part | Host | Address |
+| --- | --- | --- |
+| Frontend (`dist/`) | Hostinger, own subdomain website | `https://watchwise.eioverse.com` |
+| Backend | Vercel project with a custom domain | `https://watchwise-api.eioverse.com` |
+
+Keep both on subdomains of the same registrable domain so the browser treats the
+API's auth cookies as same-site. Build with
+`VITE_BACKEND_URL=https://watchwise-api.eioverse.com` and
+`VITE_SITE_URL=https://watchwise.eioverse.com` (canonical links and
+`sitemap.xml`). The backend then needs `TRUSTED_ORIGINS` to include the frontend
+origin and `BETTER_AUTH_URL` set to the API origin.
 
 Home and the application shell load immediately. Secondary routes load on demand
 inside the persistent shell with an accessible loading status. Production builds
@@ -379,3 +400,15 @@ sweep at 1440/375 and a no-JS / slow-JS first-paint check passed.
 - New `HeroCarousel.test.tsx` covers autoplay with the mouse over the hero,
   autoplay after picking a slide, and the loading skeleton. 33 tests pass.
 
+
+## Hostinger routing: 2026-11-27
+
+Added `public/.htaccess` so Apache/LiteSpeed hosts (Hostinger) serve the same
+routes as `vercel.json`. Checks run locally with
+`VITE_BACKEND_URL=https://watchwise-api.eioverse.com` and
+`VITE_SITE_URL=https://watchwise.eioverse.com`: `npm ci`, build + prerender (12
+routes and sitemap), `check:bundle` pass, lint clean, 33 Vitest tests pass,
+`typecheck:contract` pass, `git diff --check` clean; `dist/` contains `.htaccess`.
+Not yet verified: the rewrite rules on the live Hostinger server and the
+cross-subdomain login (both need the deployment). The Antigravity/Sol relay was
+not run for this change.

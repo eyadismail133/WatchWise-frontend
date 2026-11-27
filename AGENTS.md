@@ -136,3 +136,16 @@ JustWatch attribution wherever streaming availability appears.
 Verification (Claude, second pass): lint, build + prerender, 30 tests, contract
 and bundle gates pass; frontend + real backend + fake TMDB browser sweep at three
 widths passed. Sol review not run.
+
+## Hostinger hosting workflow: 2026-11-27
+
+`public/.htaccess` must stay in step with `vercel.json`: when a prerendered route
+or rewrite is added to one, check the other. The `.htaccess` resolves any
+`/<path>` to `<path>.html` when that file exists, so new prerendered pages need
+no extra rule. Production builds for Hostinger set `VITE_BACKEND_URL` and
+`VITE_SITE_URL` (see README). Check deep links (`/about`, `/guides/<slug>`,
+`/title/...`) on the deployed host, not only `vite preview`.
+
+Change record (Claude, directly at the user's request; the Antigravity and
+GPT-6.1 Sol relay was not run): added `public/.htaccess` and README hosting notes.
+See README for the checks run.
