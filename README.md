@@ -506,3 +506,8 @@ Live check after deploy: app routes 200, unknown paths 404 with the app's Not
 Found page, Markdown served for `Accept: text/markdown`, `llms.txt`/sitemap/
 robots correct. Fix: LiteSpeed sent the escaped quotes of the `Link` header
 literally and duplicated it, so it is now one single-quoted `Header set`.
+hPanel AI visibility after this deploy: 58 → 93 (Grade A, "Agent-ready"). Then
+added per-page JSON-LD (`WebPage`/`AboutPage`/`ContactPage`, `FAQPage` with the
+10 FAQ items, `Article` on guides) for the "several schema types" check. Still
+open: Organization completeness (needs `VITE_CONTACT_EMAIL`) and an MCP Server
+Card (no MCP server exists).

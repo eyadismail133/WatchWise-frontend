@@ -176,6 +176,44 @@ function llmsTxt() {
   ].join("\n");
 }
 
+// Per-page structured data: a WebPage for every page, plus FAQPage on /faq and
+// Article on guides, built from the same content as the page text.
+function pageLd(r) {
+  const url = `${SITE_URL}${r.path}`;
+  const isGuide = r.path.startsWith("/guides/");
+  const node = {
+    "@type": r.path === "/faq" ? ["WebPage", "FAQPage"] : r.path === "/about" ? "AboutPage" : r.path === "/contact" ? "ContactPage" : "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: r.title,
+    description: r.description,
+    inLanguage: "en",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    dateModified: BUILD_DATE,
+  };
+  if (r.path === "/faq") {
+    node.mainEntity = site.faq.items.map((i) => ({
+      "@type": "Question",
+      name: i.q,
+      acceptedAnswer: { "@type": "Answer", text: i.a },
+    }));
+  }
+  const graph = [node];
+  if (isGuide) {
+    graph.push({
+      "@type": "Article",
+      headline: r.title,
+      description: r.description,
+      mainEntityOfPage: { "@id": `${url}#webpage` },
+      author: { "@id": `${SITE_URL}/#organization` },
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      dateModified: BUILD_DATE,
+    });
+  }
+  return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph })}</script>`;
+}
+
 const fullTitle = (t) => `${t} · WatchWise`;
 let written = 0;
 for (const r of routes) {
@@ -186,7 +224,10 @@ for (const r of routes) {
     .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${esc(r.description)}$2`)
     .replace(/<!--ssg-start-->[\s\S]*?<!--ssg-end-->/, `<!--ssg-start-->${wrap(r.body)}<!--ssg-end-->`);
   if (SITE_URL) {
-    html = html.replace("</head>", `  <link rel="canonical" href="${SITE_URL}${r.path}" />\n  </head>`);
+    html = html.replace(
+      "</head>",
+      `  <link rel="canonical" href="${SITE_URL}${r.path}" />\n  ${pageLd(r)}\n  </head>`,
+    );
   }
   // "/about" -> dist/about.html. Vercel (cleanUrls), Netlify and vite preview
   // all serve it at the extension-less URL before falling back to the SPA.
@@ -202,7 +243,14 @@ for (const r of routes) {
 const homeBody = shell.match(/<!--ssg-start-->([\s\S]*?)<!--ssg-end-->/)[1];
 fs.writeFileSync(path.join(DIST, "index.md"), toMarkdown(homeBody, "/"));
 let home = shell;
-if (SITE_URL) home = home.replace("</head>", `  <link rel="canonical" href="${SITE_URL}/" />\n  </head>`);
+if (SITE_URL) {
+  const homePage = {
+    path: "/",
+    title: "WatchWise — Find the right movie or show, right now",
+    description: shell.match(/<meta\s+name="description"\s+content="([^"]*)"/)?.[1] ?? site.about.description,
+  };
+  home = home.replace("</head>", `  <link rel="canonical" href="${SITE_URL}/" />\n  ${pageLd(homePage)}\n  </head>`);
+}
 fs.writeFileSync(path.join(DIST, "index.html"), home);
 
 // 404.html: the app shell (React renders its Not Found page) served with a real
