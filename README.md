@@ -502,3 +502,7 @@ visibility 58 (grade D). Changes:
 Checks: build + prerender, bundle check (initial closure 721,449 bytes), lint,
 38 tests (new: hero prefetch hand-off, WebMCP tools), `typecheck:contract`,
 `git diff --check`.
+Live check after deploy: app routes 200, unknown paths 404 with the app's Not
+Found page, Markdown served for `Accept: text/markdown`, `llms.txt`/sitemap/
+robots correct. Fix: LiteSpeed sent the escaped quotes of the `Link` header
+literally and duplicated it, so it is now one single-quoted `Header set`.

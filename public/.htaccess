@@ -47,13 +47,12 @@ ErrorDocument 404 /404.html
   # HTML and Markdown must always be revalidated so a new deploy shows up at once.
   <FilesMatch "\.(html|md)$">
     Header set Cache-Control "no-cache"
-    Header append Vary "Accept"
+    Header merge Vary "Accept"
   </FilesMatch>
-  # Homepage advertises machine-readable resources to agents.
+  # Homepage advertises machine-readable resources to agents. One `set` (not
+  # `add`): the rules run again after the internal rewrite to index.html.
   <FilesMatch "^index\.html$">
-    Header add Link "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\""
-    Header add Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\""
-    Header add Link "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    Header set Link '</llms.txt>; rel="describedby"; type="text/markdown", </index.md>; rel="alternate"; type="text/markdown", </sitemap.xml>; rel="sitemap"; type="application/xml"'
   </FilesMatch>
   # Browsers that have visited once go straight to https (skips the http redirect).
   Header always set Strict-Transport-Security "max-age=31536000"
