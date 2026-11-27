@@ -1,3 +1,7 @@
+# Content Signals (https://contentsignals.org): how automated systems may use
+# this site's content. search: build a search index; ai-input: use content to
+# answer a query (retrieval, grounding); ai-train: train or fine-tune AI models.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /u/*/edit

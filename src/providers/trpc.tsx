@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import superjson from "superjson";
 import { apiUrl } from "@/lib/api-url";
+import { takeHeroPrefetch } from "@/lib/hero-prefetch";
 import { trpc } from "./trpcClient";
 
 const queryClient = new QueryClient({
@@ -20,6 +21,8 @@ const linkOptions = {
   url: `${apiUrl}/api/trpc`,
   transformer: superjson,
   fetch(input: RequestInfo | URL, init?: RequestInit) {
+    const prefetched = takeHeroPrefetch(String(input));
+    if (prefetched) return prefetched;
     return globalThis.fetch(input, {
       ...(init ?? {}),
       credentials: "include",

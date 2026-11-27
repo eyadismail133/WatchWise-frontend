@@ -163,3 +163,16 @@ Speed workflow 2026-11-27: mark only render-critical queries with
 `trpc: { context: { skipBatch: true } }`; everything else should batch. Rerun
 hPanel → Performance → Page Speed (desktop and mobile) after performance changes;
 it works where local Lighthouse is blocked by the CDN.
+
+## Load path and AI visibility workflow: 2026-11-27
+
+- When adding an app route, add it to `src/App.tsx` and to the known-route rules
+  in `public/.htaccess`; unknown paths return a real 404.
+- The hero prefetch in `index.html` must build exactly the URL tRPC's `httpLink`
+  builds for `movie.trending({ timeWindow: "day" })`; if the hero query input
+  changes, change both (see `src/lib/hero-prefetch.ts`).
+- New content pages go into `scripts/prerender.mjs` routes, which also produces
+  their Markdown twin, sitemap entry and `llms.txt` line.
+- Do not put the AdSense `<script>` back in `<head>`; the meta tag verifies the site.
+- Rerun hPanel Page Speed (desktop and mobile) and Analytics → AI visibility
+  → Scan again after changes in this area.

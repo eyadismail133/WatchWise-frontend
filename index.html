@@ -59,20 +59,61 @@
     </style>
     <script>
       document.documentElement.classList.add("js");
+      // Home only: request the hero's trending data and preload its backdrop
+      // while the app's JavaScript is still downloading. The tRPC link reuses
+      // this response (src/lib/hero-prefetch.ts), so there is no second request.
+      (function () {
+        if (location.pathname !== "/" || !window.fetch) return;
+        var url = "%VITE_BACKEND_URL%/api/trpc/movie.trending?input=" +
+          encodeURIComponent(JSON.stringify({ json: { timeWindow: "day" } }));
+        var response = fetch(url, { credentials: "include" });
+        window.__wwHeroPrefetch = { url: url, response: response };
+        response
+          .then(function (r) { return r.clone().json(); })
+          .then(function (body) {
+            var list = (body && body.result && body.result.data && body.result.data.json && body.result.data.json.results) || [];
+            var first = list.filter(function (t) { return t.backdrop_path; })[0];
+            var src = first && (first.backdrop_hd || first.backdrop_path);
+            if (!src) return;
+            var link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "image";
+            link.href = src;
+            link.setAttribute("fetchpriority", "high");
+            var size = (src.match(/\/t\/p\/(w780|w1280)\//) || [])[1];
+            if (size) {
+              link.setAttribute("imagesrcset",
+                src.replace("/" + size + "/", "/w780/") + " 780w, " + src.replace("/" + size + "/", "/w1280/") + " 1280w");
+              link.setAttribute("imagesizes", "100vw");
+            }
+            document.head.appendChild(link);
+          })
+          .catch(function () {});
+      })();
     </script>
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "WatchWise",
-        "description": "Movie and TV discovery with AI recommendations, trailers, cast and crew, episode ratings and where-to-watch information."
-      }
+    <!--jsonld-->
+    <!-- AdSense: the meta tag verifies the site; the ad script itself loads after
+         the page is interactive (first input, or 4 s after load) so it does not
+         compete with the first paint. -->
+    <meta name="google-adsense-account" content="ca-pub-3917258623347817" />
+    <script>
+      (function () {
+        var started = false;
+        function loadAds() {
+          if (started) return;
+          started = true;
+          var s = document.createElement("script");
+          s.async = true;
+          s.crossOrigin = "anonymous";
+          s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3917258623347817";
+          document.head.appendChild(s);
+        }
+        ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (type) {
+          window.addEventListener(type, loadAds, { once: true, passive: true });
+        });
+        window.addEventListener("load", function () { setTimeout(loadAds, 4000); });
+      })();
     </script>
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3917258623347817"
-      crossorigin="anonymous"
-    ></script>
   </head>
   <body>
     <div id="boot" aria-hidden="true"><div class="ring"></div></div>

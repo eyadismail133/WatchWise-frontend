@@ -464,3 +464,41 @@ AdSense stays a plain async `<script>` in `<head>`: without a
 looks for, so deferring it could affect approval.
 Checks: build + prerender, bundle check (initial closure 719,419 bytes), lint,
 34 tests, `typecheck:contract`, `tsc -b`, `git diff --check`.
+
+## Load path and AI visibility: 2026-11-27
+
+Starting point (hPanel Page Speed): desktop 77, mobile 52 (LCP 7.3 s); hPanel AI
+visibility 58 (grade D). Changes:
+
+**Load path**
+- `index.html` starts the hero's `movie.trending` request on `/` before the app
+  JS loads, and adds a `<link rel="preload" as="image">` for the first backdrop
+  (same `srcset`/`sizes` as the hero) as soon as the data arrives.
+  `src/lib/hero-prefetch.ts` hands that in-flight response to the tRPC link
+  when the URL matches exactly, so there is no second request.
+- The first hero backdrop no longer fades in from opacity 0 (that delayed the
+  largest paint by up to 1.2 s); later slides still crossfade.
+- The boot splash waits at most 200 ms for web fonts (it was 1.2 s).
+- AdSense: verification uses the `google-adsense-account` meta tag; the
+  `adsbygoogle.js` script is injected on first interaction or 4 s after `load`.
+
+**AI visibility**
+- `scripts/prerender.mjs` now also writes: Organization + WebSite (with
+  SearchAction) JSON-LD on every page, the home canonical link, `lastmod` in
+  `sitemap.xml`, `llms.txt`, a Markdown twin of each content page (`index.md`,
+  `about.md`, ...) and `404.html`. Set `VITE_CONTACT_EMAIL` to add a
+  machine-readable email to the Organization contact point.
+- `public/robots.txt` declares Content Signals: `search=yes, ai-input=yes,
+  ai-train=no` (change `ai-train` if you want to allow model training).
+- `public/.htaccess`: agents sending `Accept: text/markdown` get the Markdown
+  twin; known app routes get the SPA shell; any other path returns a real 404
+  (`404.html` still renders the app's Not Found page); the homepage sends `Link`
+  headers for `llms.txt`, `index.md` and `sitemap.xml`.
+- `src/lib/webmcp.ts` registers two read-only WebMCP tools (`search_titles`,
+  `get_trending`) when the browser offers `navigator.modelContext`.
+- Not done: an MCP Server Card. There is no MCP server to describe, and
+  publishing one would be misleading.
+
+Checks: build + prerender, bundle check (initial closure 721,449 bytes), lint,
+38 tests (new: hero prefetch hand-off, WebMCP tools), `typecheck:contract`,
+`git diff --check`.

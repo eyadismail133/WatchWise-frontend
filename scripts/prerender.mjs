@@ -8,8 +8,50 @@ import path from "node:path";
 
 const DIST = path.resolve(process.cwd(), "dist");
 const site = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "src/content/site.json"), "utf8"));
-const shell = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
 const SITE_URL = (process.env.VITE_SITE_URL || "").replace(/\/$/, "");
+const CONTACT_EMAIL = (process.env.VITE_CONTACT_EMAIL || "").trim();
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
+
+// Organization + WebSite structured data shared by every page (needs absolute URLs).
+const jsonLd = () => {
+  const org = {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "WatchWise",
+    url: `${SITE_URL}/`,
+    logo: { "@type": "ImageObject", url: `${SITE_URL}/logo-512.png`, width: 512, height: 279 },
+    description: site.about.description,
+    sameAs: ["https://eioverse.com", "https://github.com/eyadismail133/WatchWise-frontend"],
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      url: `${SITE_URL}/contact`,
+      availableLanguage: ["English"],
+      ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
+    },
+    ...(CONTACT_EMAIL ? { email: CONTACT_EMAIL } : {}),
+  };
+  const webSite = {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: "WatchWise",
+    url: `${SITE_URL}/`,
+    description:
+      "Movie and TV discovery with AI recommendations, trailers, cast and crew, episode ratings and where-to-watch information.",
+    publisher: { "@id": `${SITE_URL}/#organization` },
+    inLanguage: "en",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  };
+  return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": [org, webSite] })}</script>`;
+};
+
+const shell = fs
+  .readFileSync(path.join(DIST, "index.html"), "utf8")
+  .replace("<!--jsonld-->", SITE_URL ? jsonLd() : "");
 
 if (!shell.includes("<!--ssg-start-->") || !shell.includes("<!--ssg-end-->")) {
   console.error("FAIL: dist/index.html is missing the <!--ssg-start--> / <!--ssg-end--> markers.");
@@ -79,6 +121,61 @@ const routes = [
   },
 ];
 
+const unesc = (s) =>
+  s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+// Small HTML-to-Markdown converter for the prerendered bodies above (h1/h2, p, ul/li, a).
+function toMarkdown(html, pagePath) {
+  const abs = (href) => (href.startsWith("/") ? `${SITE_URL}${href}` : href);
+  const md = html
+    .replace(/<nav>[\s\S]*?<\/nav>/g, "")
+    .replace(/<a href="([^"]+)">([\s\S]*?)<\/a>/g, (_m, href, text) => `[${text}](${abs(href)})`)
+    .replace(/<h1>([\s\S]*?)<\/h1>/g, "# $1\n\n")
+    .replace(/<h2>([\s\S]*?)<\/h2>/g, "## $1\n\n")
+    .replace(/<li>([\s\S]*?)<\/li>/g, "- $1\n")
+    .replace(/<\/ul>/g, "\n")
+    .replace(/<p>([\s\S]*?)<\/p>/g, "$1\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  const source = SITE_URL ? `\n\n---\nSource: ${SITE_URL}${pagePath}\n` : "\n";
+  return unesc(md) + source;
+}
+
+// llms.txt (https://llmstxt.org): a Markdown map of the site for AI tools.
+function llmsTxt() {
+  const link = (p, title, desc) => `- [${title}](${SITE_URL}${p === "/" ? "/index.md" : `${p}.md`}): ${desc}`;
+  const byPath = Object.fromEntries(routes.map((r) => [r.path, r]));
+  const pick = (p) => link(p, byPath[p].title, byPath[p].description);
+  return [
+    "# WatchWise",
+    "",
+    `> ${site.about.description}`,
+    "",
+    "WatchWise is a web app. Title, person and collection pages are rendered in the browser from The Movie Database (TMDB); the pages below are available as Markdown.",
+    "",
+    "## Pages",
+    "",
+    link("/", "Home", "What WatchWise does and where to start"),
+    pick("/discover"),
+    pick("/calendar"),
+    pick("/about"),
+    pick("/faq"),
+    pick("/contact"),
+    "",
+    "## Guides",
+    "",
+    pick("/guides"),
+    ...site.guides.map((g) => link(`/guides/${g.slug}`, g.title, g.description)),
+    "",
+    "## Optional",
+    "",
+    pick("/privacy-policy"),
+    `- [Search](${SITE_URL}/search?q=): Search movies, TV shows and people; add the query after \`q=\``,
+    "",
+  ].join("\n");
+}
+
 const fullTitle = (t) => `${t} · WatchWise`;
 let written = 0;
 for (const r of routes) {
@@ -96,17 +193,40 @@ for (const r of routes) {
   const out = path.join(DIST, `${r.path.replace(/^\//, "")}.html`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
+  // Markdown twin ("/about" -> about.md) served to agents that send Accept: text/markdown.
+  fs.writeFileSync(out.replace(/\.html$/, ".md"), toMarkdown(r.body, r.path));
   written++;
 }
+
+// Home: Markdown twin and canonical link.
+const homeBody = shell.match(/<!--ssg-start-->([\s\S]*?)<!--ssg-end-->/)[1];
+fs.writeFileSync(path.join(DIST, "index.md"), toMarkdown(homeBody, "/"));
+let home = shell;
+if (SITE_URL) home = home.replace("</head>", `  <link rel="canonical" href="${SITE_URL}/" />\n  </head>`);
+fs.writeFileSync(path.join(DIST, "index.html"), home);
+
+// 404.html: the app shell (React renders its Not Found page) served with a real
+// 404 status by public/.htaccess for paths that match no route.
+fs.writeFileSync(
+  path.join(DIST, "404.html"),
+  shell
+    .replace(/<title>[\s\S]*?<\/title>/, "<title>Page not found · WatchWise</title>")
+    .replace("</head>", '  <meta name="robots" content="noindex" />\n  </head>')
+    .replace(
+      /<!--ssg-start-->[\s\S]*?<!--ssg-end-->/,
+      `<!--ssg-start-->${wrap("<h1>Page not found</h1><p>This page does not exist. Try the links below.</p>")}<!--ssg-end-->`,
+    ),
+);
 
 if (SITE_URL) {
   const urls = ["/", ...routes.map((r) => r.path)];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`)
+    .map((u) => `  <url><loc>${SITE_URL}${u}</loc><lastmod>${BUILD_DATE}</lastmod></url>`)
     .join("\n")}\n</urlset>\n`;
   fs.writeFileSync(path.join(DIST, "sitemap.xml"), sitemap);
   fs.appendFileSync(path.join(DIST, "robots.txt"), `Sitemap: ${SITE_URL}/sitemap.xml\n`);
-  console.log(`Prerendered ${written} routes and sitemap.xml for ${SITE_URL}`);
+  fs.writeFileSync(path.join(DIST, "llms.txt"), llmsTxt());
+  console.log(`Prerendered ${written} routes, 404.html, Markdown twins, llms.txt and sitemap.xml for ${SITE_URL}`);
 } else {
   console.log(`Prerendered ${written} routes (set VITE_SITE_URL to also emit sitemap.xml and canonical links)`);
 }

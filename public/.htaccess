@@ -1,12 +1,25 @@
 # Apache/LiteSpeed routing for static hosts such as Hostinger.
-# Mirrors vercel.json: real files first, then prerendered pages
-# (/about -> about.html, /guides/x -> guides/x.html), then the SPA shell.
+# Order: Markdown for agents, real files, prerendered pages
+# (/about -> about.html, /guides/x -> guides/x.html), known app routes (SPA
+# shell), and a real 404 for everything else. Keep the route list in step with
+# src/App.tsx and vercel.json.
 Options -MultiViews -Indexes
 DirectoryIndex index.html
+AddType text/markdown .md
+AddCharset utf-8 .md .txt
+ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Agents that ask for Markdown get the page's Markdown twin (index.md, about.md ...).
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^$ index.md [L]
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{REQUEST_URI} ^/(.+?)/?$
+  RewriteCond %{DOCUMENT_ROOT}/%1.md -f
+  RewriteRule ^ %1.md [L]
 
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
@@ -15,18 +28,32 @@ DirectoryIndex index.html
   RewriteCond %{DOCUMENT_ROOT}/%1.html -f
   RewriteRule ^ %1.html [L]
 
-  RewriteRule ^ index.html [L]
+  # App routes rendered in the browser.
+  RewriteRule ^$ index.html [L]
+  RewriteRule ^(discover|search|watchlist|taste|login|calendar|feed|users|terms-of-service)/?$ index.html [L]
+  RewriteRule ^(title/[^/]+(/[^/]+)?|person/[^/]+|collection/[^/]+|browse/[^/]+/[^/]+|guides/[^/]+|u/[^/]+(/edit)?)/?$ index.html [L]
+
+  # Anything else is a real 404; 404.html is the app shell, so people still
+  # see the app's Not Found page.
+  RewriteRule ^ - [R=404,L]
 </IfModule>
 
-# Hashed build assets (name-XXXXXXXX.ext) never change: cache them for a year.
-# HTML must always be revalidated so a new deploy shows up at once.
 <IfModule mod_headers.c>
+  # Hashed build assets (name-XXXXXXXX.ext) never change: cache them for a year.
   <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|webp|png|jpe?g|svg|woff2?)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
     Header unset Expires
   </FilesMatch>
-  <FilesMatch "\.html$">
+  # HTML and Markdown must always be revalidated so a new deploy shows up at once.
+  <FilesMatch "\.(html|md)$">
     Header set Cache-Control "no-cache"
+    Header append Vary "Accept"
+  </FilesMatch>
+  # Homepage advertises machine-readable resources to agents.
+  <FilesMatch "^index\.html$">
+    Header add Link "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\""
+    Header add Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header add Link "</sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
   </FilesMatch>
   # Browsers that have visited once go straight to https (skips the http redirect).
   Header always set Strict-Transport-Security "max-age=31536000"

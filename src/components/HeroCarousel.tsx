@@ -69,6 +69,12 @@ export function HeroCarousel({ slides, isLoading }: HeroCarouselProps) {
   }, []);
 
   const background = active?.backdrop_hd ?? active?.backdrop_path ?? null;
+  // Remember the first backdrop shown so only that one skips the fade-in.
+  const [firstBackdropUrl, setFirstBackdropUrl] = useState<string | null>(null);
+  const [movedOn, setMovedOn] = useState(false);
+  if (background && firstBackdropUrl === null) setFirstBackdropUrl(background);
+  if (background && firstBackdropUrl && background !== firstBackdropUrl && !movedOn) setMovedOn(true);
+  const firstBackdrop = !movedOn && background !== null && background === (firstBackdropUrl ?? background);
   const year = active?.releaseDate?.slice(0, 4);
   const mediaType = active?.mediaType === "tv" ? "tv" : "movie";
 
@@ -96,7 +102,9 @@ export function HeroCarousel({ slides, isLoading }: HeroCarouselProps) {
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div
             key={background ?? "fallback"}
-            initial={{ opacity: 0, scale: 1.12 }}
+            // The first backdrop is the page's largest paint: show it at full
+            // opacity at once (zoom only); later slides crossfade in.
+            initial={{ opacity: firstBackdrop ? 1 : 0, scale: 1.12 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{

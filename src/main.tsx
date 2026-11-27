@@ -6,6 +6,7 @@ import "./index.css";
 import { TRPCProvider } from "./providers/trpc";
 import App from "./App.tsx";
 import { Toaster } from "./components/ui/sonner";
+import { registerWebMcpTools } from "./lib/webmcp";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -21,12 +22,13 @@ createRoot(document.getElementById("root")!).render(
   </StrictMode>,
 );
 
-// Fade out the boot splash once the app has painted and the brand fonts are
-// ready (capped so a slow font never blocks the page).
+// Fade out the boot splash once the app has painted. Fonts load asynchronously
+// (display=swap), so wait for them only briefly: a long wait here delays the
+// page's first visible content.
 const boot = document.getElementById("boot");
 if (boot) {
   const fontsReady = document.fonts?.ready ?? Promise.resolve();
-  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(() =>
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 200))]).then(() =>
     requestAnimationFrame(() => {
       boot.classList.add("hide");
       setTimeout(() => boot.remove(), 400);
@@ -34,3 +36,5 @@ if (boot) {
   );
 }
 
+// Offer read-only site tools to in-browser AI agents (WebMCP), when supported.
+registerWebMcpTools();
