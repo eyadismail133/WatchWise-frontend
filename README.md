@@ -620,3 +620,29 @@ route to `src/App.tsx`, also add it to `public/.htaccess`.
 fields of `user.avatarUploadParams` (`folder` removed; path now in `public_id`;
 `invalidate` added). The client forwards the signed fields as given, so no UI
 code changed.
+
+## Social phase 2: Blend, send to a friend, notifications: 2026-11-28
+
+- **Blend** (`/blend/:username`, `src/pages/Blend.tsx`): you and another
+  person side by side with your match ring, plus "You both want to watch",
+  "<name> loved, you haven't seen", "You loved, <name> hasn't seen" and each
+  person's list. A **Pick something for tonight** button draws a random title.
+  It opens from a **Blend** button on profiles with a public watchlist.
+- **Send to a friend** (`components/social/SendToFriendDialog.tsx`) on title
+  pages: search your followers, pick up to 10, add an optional note, send.
+  People you already sent it to are marked.
+- **Notifications:** a bell with an unread badge in the navbar
+  (`NotificationBell`, polled every 60 s). Closing it marks the notifications
+  read. **Inbox** (`/inbox`) has three tabs: Notifications, For you
+  (suggestions you can add to your watchlist or dismiss) and Sent (shows
+  whether each person watched your pick).
+- `timeAgo` moved to `src/lib/time.ts`; `notificationLink` is in
+  `src/lib/notifications.ts`.
+- `public/.htaccess` lists `/inbox` and `/blend/:username`.
+
+Checks: lint 0/0, 49 tests in 15 files (new: `SendToFriendDialog`,
+`notifications`), `typecheck:contract`, build + prerender, bundle check
+(initial closure 633,535 bytes, `TitleDetail` deferred). Browser QA on the
+production build, signed out: `/inbox` and `/blend/mama` show the sign-in
+state, and the title page shows the Send button with no overflow at 375 px and
+no console errors. Signed-in flows need the backend and its migration live.

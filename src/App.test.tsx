@@ -42,6 +42,10 @@ vi.mock("./providers/trpcClient", () => ({
       friendSignals: { useQuery: () => ({ data: undefined }) },
       friendsOnTitle: { useQuery: () => ({ data: undefined }) },
     },
+    suggestion: {
+      recipients: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) },
+      send: { useMutation: () => ({ mutate: () => {}, isPending: false }) },
+    },
     user: {
       getMyProfile: {
         useQuery: vi.fn(() => ({ data: null, isLoading: false })),

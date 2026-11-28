@@ -30,8 +30,8 @@ ErrorDocument 404 /404.html
 
   # App routes rendered in the browser.
   RewriteRule ^$ index.html [L]
-  RewriteRule ^(discover|search|watchlist|taste|login|calendar|feed|users|settings/profile|terms-of-service)/?$ index.html [L]
-  RewriteRule ^(title/[^/]+(/[^/]+)?|person/[^/]+|collection/[^/]+|browse/[^/]+/[^/]+|guides/[^/]+|u/[^/]+(/edit)?)/?$ index.html [L]
+  RewriteRule ^(discover|search|watchlist|taste|login|calendar|feed|users|inbox|settings/profile|terms-of-service)/?$ index.html [L]
+  RewriteRule ^(title/[^/]+(/[^/]+)?|person/[^/]+|collection/[^/]+|browse/[^/]+/[^/]+|guides/[^/]+|u/[^/]+(/edit)?|blend/[^/]+)/?$ index.html [L]
 
   # Anything else is a real 404; 404.html is the app shell, so people still
   # see the app's Not Found page.

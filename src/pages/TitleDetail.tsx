@@ -30,6 +30,7 @@ import { toast } from "sonner";
 
 import { CommentsSection } from "../components/CommentsSection";
 import { FriendsOnTitle } from "../components/social/FriendsOnTitle";
+import { SendToFriendDialog } from "../components/social/SendToFriendDialog";
 import { trpc } from "../providers/trpcClient";
 import { MovieCard, type TitleData } from "../components/MovieCard";
 import { useAuth } from "../hooks/useAuth";
@@ -571,6 +572,12 @@ export default function TitleDetail() {
                 <Share2 className="h-4 w-4 sm:mr-2" />
                 <span className="sr-only sm:not-sr-only">Share</span>
               </Button>
+              <SendToFriendDialog
+                tmdbId={tmdbId}
+                mediaType={mediaType}
+                titleName={title.title}
+                className="h-11 rounded-full border-white/25 bg-white/5 text-white hover:bg-white/15"
+              />
             </motion.div>
 
             {(title.watchProviders || title.imdbRating) && (

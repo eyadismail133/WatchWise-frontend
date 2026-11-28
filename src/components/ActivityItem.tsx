@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { timeAgo } from "../lib/time";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { BookmarkPlus, Heart, Eye, Star, MessageSquare, UserPlus } from "lucide-react";
 
@@ -36,18 +37,6 @@ const typeConfig: Record<ActivityType, { icon: React.ElementType; color: string;
   reviewed_title: { icon: MessageSquare, color: "text-purple-400", label: "reviewed", bg: "bg-purple-400/10" },
   followed_user: { icon: UserPlus, color: "text-[#d4a843]", label: "started following", bg: "bg-[#d4a843]/10" },
 };
-
-function timeAgo(date: Date | string) {
-  const diff = Date.now() - new Date(date).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(date).toLocaleDateString();
-}
 
 const TMDB_IMG = "https://image.tmdb.org/t/p/w92";
 

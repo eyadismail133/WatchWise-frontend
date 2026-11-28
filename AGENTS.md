@@ -201,3 +201,6 @@ New client routes must also be added to the explicit route list in
 `public/.htaccess`, or direct loads return 404 on Hostinger (missed for
 `/settings/profile` on 2026-11-28).
 
+Phase 2 social pages (`/blend/:username`, `/inbox`) are listed in
+`public/.htaccess`. Tests that render `TitleDetail` need a `suggestion` stub
+(`recipients`, `send`) in their `trpcClient` mock.

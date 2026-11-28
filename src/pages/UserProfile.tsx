@@ -10,7 +10,7 @@ import { MovieCard } from "../components/MovieCard";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { Button } from "../components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { Loader2, Pencil, Lock, Heart, BookmarkPlus, Activity } from "lucide-react";
+import { Loader2, Pencil, Lock, Heart, BookmarkPlus, Activity, Popcorn } from "lucide-react";
 import { motion } from "motion/react";
 
 export default function UserProfile() {
@@ -80,7 +80,15 @@ export default function UserProfile() {
                     Edit Profile
                   </Button>
                 ) : (
-                  <FollowButton userId={profile.id} />
+                  <>
+                    <FollowButton userId={profile.id} />
+                    {me && profile.isWatchlistPublic && profile.username && (
+                      <Button size="sm" variant="outline" onClick={() => navigate(`/blend/${profile.username}`)}>
+                        <Popcorn className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                        Blend
+                      </Button>
+                    )}
+                  </>
                 )}
               </div>
             </div>

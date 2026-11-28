@@ -137,3 +137,9 @@ Process semantics unchanged. Implemented directly by Claude at the user's
 request, together with the backend change of the same date. The contract was
 regenerated from the backend. Gates and limitations are recorded in README.
 Run the GPT-6.1 Sol review on both diffs before landing.
+
+## Social phase 2 change record: 2026-11-28
+
+Process semantics unchanged. Implemented directly by Claude with the backend
+change of the same date. The contract was regenerated from the backend. Deploy
+the backend (after its migration) before this frontend.

@@ -32,6 +32,9 @@ import logoWatchWise from "../../assets/WatchWise_logo_nav.webp";
 // The command palette (cmdk + search UI) is only downloaded the first time it opens.
 // The signed-in account menu (Radix dropdown + popper) loads on demand.
 const UserMenu = lazy(() => import("./UserMenu"));
+const NotificationBell = lazy(() =>
+  import("./social/NotificationBell").then((m) => ({ default: m.NotificationBell })),
+);
 
 const QuickSearch = lazy(() =>
   import("./QuickSearch").then((m) => ({ default: m.QuickSearch })),
@@ -194,9 +197,14 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
           {isLoading ? (
             <div className="h-8 w-8 animate-pulse rounded-full bg-muted" />
           ) : isAuthenticated && user ? (
-            <Suspense fallback={<UserMenuButton avatarSrc={avatarSrc} displayName={displayName} />}>
-              <UserMenu avatarSrc={avatarSrc} displayName={displayName} username={username} onLogout={logout} />
-            </Suspense>
+            <>
+              <Suspense fallback={<div className="h-9 w-9" aria-hidden="true" />}>
+                <NotificationBell />
+              </Suspense>
+              <Suspense fallback={<UserMenuButton avatarSrc={avatarSrc} displayName={displayName} />}>
+                <UserMenu avatarSrc={avatarSrc} displayName={displayName} username={username} onLogout={logout} />
+              </Suspense>
+            </>
           ) : (
             <Link to="/login">
               <Button

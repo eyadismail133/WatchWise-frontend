@@ -10,6 +10,8 @@ const Search = lazy(() => import("./pages/Search"));
 const Watchlist = lazy(() => import("./pages/Watchlist"));
 const TasteProfile = lazy(() => import("./pages/TasteProfile"));
 const TitleDetail = lazy(() => import("./pages/TitleDetail"));
+const Blend = lazy(() => import("./pages/Blend"));
+const Inbox = lazy(() => import("./pages/Inbox"));
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
@@ -85,6 +87,8 @@ export default function App() {
               <Route path="/u/:username" element={<UserProfile />} />
               <Route path="/u/:username/edit" element={<EditProfile />} />
               <Route path="/settings/profile" element={<EditProfile />} />
+              <Route path="/blend/:username" element={<Blend />} />
+              <Route path="/inbox" element={<Inbox />} />
               <Route path="/feed" element={<Feed />} />
               <Route path="/users" element={<UserSearch />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
