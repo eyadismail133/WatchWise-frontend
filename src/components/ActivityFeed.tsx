@@ -2,7 +2,6 @@ import { trpc } from "../providers/trpcClient";
 import { ActivityItem, type ActivityItemProps } from "./ActivityItem";
 import { Button } from "./ui/button";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
 
 interface ActivityFeedProps {
   /** If provided, loads a specific user's activity. Otherwise loads the following feed. */
@@ -10,20 +9,17 @@ interface ActivityFeedProps {
 }
 
 export function ActivityFeed({ username }: ActivityFeedProps) {
-  const [, setNextCursorParam] = useState<string | undefined>(undefined);
-
-  const userActivityQuery = trpc.activity.userActivity.useQuery(
+  const userActivityQuery = trpc.activity.userActivity.useInfiniteQuery(
     { username: username ?? "", limit: 20 },
-    { enabled: !!username }
+    { enabled: !!username, getNextPageParam: (last) => last.nextCursor }
   );
-  const feedQuery = trpc.activity.feed.useQuery(
+  const feedQuery = trpc.activity.feed.useInfiniteQuery(
     { limit: 20 },
-    { enabled: !username }
+    { enabled: !username, getNextPageParam: (last) => last.nextCursor }
   );
 
   const query = username ? userActivityQuery : feedQuery;
-  const items = query.data?.items ?? [];
-  const nextCursor = query.data?.nextCursor;
+  const items = query.data?.pages.flatMap((page) => page.items) ?? [];
 
   if (query.isLoading) {
     return (
@@ -50,10 +46,10 @@ export function ActivityFeed({ username }: ActivityFeedProps) {
         ))}
       </div>
 
-      {nextCursor && (
+      {query.hasNextPage && (
         <div className="pt-4 flex justify-center">
-          <Button variant="outline" size="sm" onClick={() => setNextCursorParam(nextCursor)}>
-            Load more
+          <Button variant="outline" size="sm" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>
+            {query.isFetchingNextPage ? "Loading…" : "Load more"}
           </Button>
         </div>
       )}

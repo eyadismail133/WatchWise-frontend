@@ -11,9 +11,9 @@ import { Textarea } from "../components/ui/textarea";
 import { Switch } from "../components/ui/switch";
 import { Label } from "../components/ui/label";
 import { toast } from "sonner";
-import { Loader2, Camera, Check, X, Star, GripVertical } from "lucide-react";
+import { Loader2, Camera, Check, X, Star, GripVertical, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
-import { uploadImageToCloudinary } from "../lib/cloudinary";
+import { useAvatarUpload } from "../lib/cloudinary";
 
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../contracts/app-router";
@@ -95,16 +95,32 @@ export function EditProfileForm({ profile, favorites }: EditProfileFormProps) {
     onError: (err) => toast.error(err.message),
   });
 
+  const avatar = useAvatarUpload();
+
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = ""; // allow choosing the same file again after an error
     if (!file) return;
     setAvatarUploading(true);
     try {
-      const url = await uploadImageToCloudinary(file);
-      await updateProfile.mutateAsync({ image: url });
-      toast.success("Avatar updated!");
-    } catch {
-      toast.error("Failed to upload avatar.");
+      await avatar.upload(file);
+      refetchSession();
+      toast.success("Profile picture updated!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload your picture.");
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    setAvatarUploading(true);
+    try {
+      await avatar.remove();
+      refetchSession();
+      toast.success("Profile picture removed.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not remove your picture.");
     } finally {
       setAvatarUploading(false);
     }
@@ -184,7 +200,8 @@ export function EditProfileForm({ profile, favorites }: EditProfileFormProps) {
     try {
       await Promise.all(tasks);
       toast.success("Profile updated!");
-      navigate(`/u/${destinationUsername}`);
+      // Without a username there is no public profile page to land on yet.
+      if (destinationUsername) navigate(`/u/${destinationUsername}`);
     } catch {
       // individual errors already toasted
     }
@@ -217,22 +234,30 @@ export function EditProfileForm({ profile, favorites }: EditProfileFormProps) {
               </div>
             )}
           </div>
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <Label htmlFor="avatar-upload" className="cursor-pointer">
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" size="sm" asChild disabled={avatarUploading}>
                 <span>
                   <Camera className="w-4 h-4 mr-1.5" />
-                  Change photo
+                  {avatarSrc ? "Change photo" : "Add photo"}
                 </span>
               </Button>
             </Label>
             <input
               id="avatar-upload"
               type="file"
-              accept="image/*"
-              className="hidden"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="sr-only"
+              disabled={avatarUploading}
               onChange={handleAvatarChange}
             />
+            {profile.image && (
+              <Button variant="ghost" size="sm" onClick={handleAvatarRemove} disabled={avatarUploading}>
+                <Trash2 className="w-4 h-4 mr-1.5" />
+                Remove
+              </Button>
+            )}
+            <p className="w-full text-xs text-muted-foreground">JPG, PNG, WebP or GIF, up to 5 MB. Cropped to a square.</p>
           </div>
         </div>
 

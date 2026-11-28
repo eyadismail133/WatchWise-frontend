@@ -1,10 +1,8 @@
-import { useState } from "react";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { Link, useNavigate } from "react-router";
 import { trpc } from "../providers/trpcClient";
 import { ActivityItem } from "../components/ActivityItem";
-import { FollowButton } from "../components/FollowButton";
-import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
+import { PeopleLikeYou } from "../components/social/PeopleLikeYou";
 import { Button } from "../components/ui/button";
 import { useAuth } from "../hooks/useAuth";
 import {
@@ -19,19 +17,14 @@ import { SignedOutState } from "../components/SignedOutState";
 
 export default function Feed() {
   usePageMeta("Activity feed", "What the people you follow on WatchWise are watching, rating and loving.");
-  const { isAuthenticated, user: me } = useAuth();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const [, setCursor] = useState<string | undefined>(undefined);
 
-  const { data, isLoading } = trpc.activity.feed.useQuery(
-    { limit: 20 },
-    { enabled: isAuthenticated }
-  );
-
-  const { data: suggestedUsers } = trpc.user.searchUsers.useQuery(
-    { q: "a", limit: 4 },
-    { enabled: isAuthenticated }
-  );
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    trpc.activity.feed.useInfiniteQuery(
+      { limit: 20 },
+      { enabled: isAuthenticated, getNextPageParam: (last) => last.nextCursor }
+    );
 
   if (!isAuthenticated) {
     return (
@@ -44,8 +37,7 @@ export default function Feed() {
     );
   }
 
-  const items = data?.items ?? [];
-  const nextCursor = data?.nextCursor;
+  const items = data?.pages.flatMap((page) => page.items) ?? [];
   const isEmpty = !isLoading && items.length === 0;
 
   return (
@@ -76,6 +68,7 @@ export default function Feed() {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
           {/* Main feed */}
           <div>
+            <PeopleLikeYou layout="row" className="mb-4 lg:hidden" />
             {isLoading && (
               <div className="space-y-3">
                 {[...Array(5)].map((_, i) => (
@@ -120,23 +113,24 @@ export default function Feed() {
                     key={item.id}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.03 }}
+                    transition={{ delay: Math.min(i % 20, 10) * 0.03 }}
                     className="bg-card border border-border/50 rounded-xl px-4 hover:border-border transition-colors"
                   >
                     <ActivityItem activity={item} />
                   </motion.div>
                 ))}
 
-                {nextCursor && (
+                {hasNextPage && (
                   <div className="flex justify-center pt-2">
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setCursor(nextCursor)}
+                      onClick={() => void fetchNextPage()}
+                      disabled={isFetchingNextPage}
                       className="text-muted-foreground hover:text-foreground"
                     >
                       <ChevronDown className="w-4 h-4 mr-1.5" />
-                      Load more
+                      {isFetchingNextPage ? "Loading…" : "Load more"}
                     </Button>
                   </div>
                 )}
@@ -146,49 +140,7 @@ export default function Feed() {
 
           {/* Sidebar */}
           <div className="hidden lg:block space-y-4">
-            {/* Suggested people */}
-            <div className="bg-card border border-border/50 rounded-xl overflow-hidden">
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-border/50">
-                <TrendingUp className="w-4 h-4 text-[#d4a843]" />
-                <h2 className="font-semibold text-sm">People to follow</h2>
-              </div>
-              <div className="divide-y divide-border/30">
-                {suggestedUsers?.items?.slice(0, 4).map((u) => (
-                  <div key={u.id} className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-muted/30 transition-colors">
-                    <Link to={u.username ? `/u/${u.username}` : "#"} className="shrink-0">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={u.image ?? u.avatar ?? ""} alt={u.name} className="object-cover" />
-                        <AvatarFallback className="bg-[#d4a843]/20 text-[#d4a843] text-xs font-bold">
-                          {u.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    </Link>
-                    <Link to={u.username ? `/u/${u.username}` : "#"} className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate">{u.name}</p>
-                      {u.username && (
-                        <p className="text-xs text-muted-foreground truncate">@{u.username}</p>
-                      )}
-                    </Link>
-                    {me?.id !== undefined && Number(me.id) !== u.id && (
-                      <FollowButton userId={u.id} className="shrink-0" />
-                    )}
-                  </div>
-                ))}
-                {!suggestedUsers?.items?.length && (
-                  <p className="text-xs text-muted-foreground text-center py-4">
-                    No suggestions right now
-                  </p>
-                )}
-              </div>
-              <div className="px-4 py-2 border-t border-border/30">
-                <Link
-                  to="/users"
-                  className="text-xs text-[#d4a843] hover:underline"
-                >
-                  See all users →
-                </Link>
-              </div>
-            </div>
+            <PeopleLikeYou />
 
             {/* Quick links */}
             <div className="bg-card border border-border/50 rounded-xl p-4 space-y-2">

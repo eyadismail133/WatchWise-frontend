@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { AnimatePresence, motion } from "motion/react";
 import { PosterWall } from "../components/PosterWall";
 import { ease, spring } from "../lib/motion";
-import { uploadImageToCloudinary } from "../lib/cloudinary";
+import { useAvatarUpload, validateAvatarFile } from "../lib/cloudinary";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -22,23 +22,17 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
+  const avatar = useAvatarUpload();
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
       if (mode === "signup") {
-        let imageUrl = "";
-
-        if (image) {
-          imageUrl = await uploadImageToCloudinary(image);
-        }
-
         const { data, error } = await authClient.signUp.email({
           email: email.trim(),
           password,
           name: (name || email.split("@")[0] || "User").trim(),
-          image: imageUrl,
         });
         if (error) {
           toast.error(error.message ?? "Sign up failed");
@@ -49,6 +43,14 @@ export default function Login() {
           return;
         }
         toast.success("Account created — welcome to WatchWise!");
+        if (image) {
+          // The upload is signed for the new session, so it can only happen after sign-up.
+          try {
+            await avatar.upload(image);
+          } catch {
+            toast.warning("Your account is ready, but the photo didn't upload. You can add it from your profile.");
+          }
+        }
       } else {
         const { data, error } = await authClient.signIn.email({
           email: email.trim(),
@@ -143,13 +145,17 @@ export default function Login() {
                     <input
                       id="profile-image"
                       type="file"
-                      accept="image/*"
-                      capture="environment"
-                      className="hidden"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      className="sr-only"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
 
                         if (!file) return;
+                        const problem = validateAvatarFile(file);
+                        if (problem) {
+                          toast.error(problem);
+                          return;
+                        }
 
                         setImage(file);
                         setPreview(URL.createObjectURL(file));

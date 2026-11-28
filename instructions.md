@@ -130,3 +130,10 @@ Process semantics unchanged. The provider UI change (free offers first and
 highlighted) was implemented directly by Claude at the user's request, without
 the Antigravity relay. Gates and browser checks are recorded in README. Run
 the normal GPT-6.1 Sol review on this diff before landing.
+
+## Social phase 1 change record: 2026-11-28
+
+Process semantics unchanged. Implemented directly by Claude at the user's
+request, together with the backend change of the same date. The contract was
+regenerated from the backend. Gates and limitations are recorded in README.
+Run the GPT-6.1 Sol review on both diffs before landing.

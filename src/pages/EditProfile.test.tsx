@@ -51,6 +51,9 @@ vi.mock("../providers/trpcClient", () => ({
       getFeaturedFavorites: {
         invalidate: vi.fn(),
       },
+      avatarUploadParams: {
+        useMutation: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
+      },
     },
     favorite: {
       list: {

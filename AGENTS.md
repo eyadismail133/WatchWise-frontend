@@ -186,3 +186,13 @@ closure: 630,450 bytes. Measure mobile with `vite preview` and
 
 Search Console 2026-11-28: never delete or rename `public/google*.html`
 (ownership verification). It is a real file, so `.htaccess` serves it as is.
+
+## Social signals workflow: 2026-11-28
+
+Show friend data from the shared `social.friendSignals` query
+(`useFriendsForTitle`), never a query per card. Key titles by
+`mediaType:tmdbId`. Privacy is enforced by the backend, so do not try to
+reconstruct other users' libraries on the client. When a mutation changes
+who you follow, invalidate `social.friendSignals`, `social.friendsOnTitle`,
+`social.followCounts` and `activity.feed`. Tests that mock `trpcClient` for
+pages that render `MovieCard` or `TitleDetail` need a `social` stub.

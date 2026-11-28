@@ -61,14 +61,14 @@ TMDB, or Groq secrets here.
 | --- | --- |
 | `VITE_BACKEND_URL` | Backend origin; takes precedence over the legacy variable |
 | `VITE_API_URL` | Legacy backend origin fallback |
-| `VITE_CLOUDINARY_CLOUD_NAME` | Public Cloudinary cloud name |
-| `VITE_CLOUDINARY_UPLOAD_PRESET` | Public unsigned upload preset |
 
 For a separately hosted API, use its origin without a trailing slash or `/api`
 suffix. Resolution is `VITE_BACKEND_URL ?? VITE_API_URL ?? ""`; an empty
 higher-priority value does not fall back. Align backend trusted origins/cookies
 with the frontend host. Restart Vite after env changes; production values are
 embedded at build time. Backend-only secrets belong in the backend environment.
+Profile pictures no longer use public Cloudinary variables. The backend signs
+each upload (`CLOUDINARY_URL` in the backend environment).
 
 ## Commands and hosting
 
@@ -564,3 +564,44 @@ prerender, bundle check (initial closure 630,157 bytes), `git diff --check`.
 Browser QA on the production build against the live API (read-only): The
 Hunger Games (TMDB 70160, region US) at 1440/768/375 with no horizontal
 overflow. Implemented directly by Claude; the Sol review has not run yet.
+
+## Social phase 1: profiles, friends on titles, taste match: 2026-11-28
+
+- **Profile setup without a username:** new route `/settings/profile` (the
+  existing edit page). "Set a username →" in the user menu and the mobile
+  menu's "Set up profile" now open it. Before this, users without a username
+  (for example new Google sign-ins) had no way to reach it. After saving with
+  no username, the page no longer navigates to `/u/`.
+- **Profile pictures:** `src/lib/cloudinary.ts` (`useAvatarUpload`) asks the
+  backend for signed parameters, uploads directly to Cloudinary, then saves the
+  URL. The edit page adds Remove, a file-type and 5 MB check, and lets you
+  choose the same file again after an error. Sign-up now creates the account
+  first and then uploads the photo. A failed upload is a warning, not a failed
+  sign-up. The unused unsigned-preset variables were removed.
+- **Friends on titles:** title pages show "Rana and 2 others have this", with
+  each person's status/rating/favorite and the friends' average rating
+  (`components/social/FriendsOnTitle.tsx`). Movie cards show a small avatar
+  stack (`FriendAvatars`) from one cached `social.friendSignals` query
+  (`hooks/useFriends.ts`), with no request per poster. The badge fades on hover so
+  the synopsis stays readable.
+- **Taste match:** other people's profiles show a match ring, a label, shared
+  loves, where you disagree and "you could watch together"
+  (`components/social/TasteMatchCard.tsx`). Signed-out viewers see a sign-in
+  prompt.
+- **People like you:** `components/social/PeopleLikeYou.tsx` replaces the
+  feed's `searchUsers({ q: "a" })` placeholder. It is in the sidebar on
+  desktop, a scrolling row on mobile (previously hidden there), and on `/users`.
+- **Feed fixes:** "Load more" on `/feed` and on profile activity never loaded
+  anything (the cursor state was never used). Both now use `useInfiniteQuery`.
+  Following or unfollowing refreshes counts, the feed and friend badges.
+- Fixed a stray duplicated `{currentUserRating}/5` in `MovieCard`.
+
+Checks: lint 0/0, 45 tests in 13 files (new friend-badge, movie/tv identity
+and wording tests), `typecheck:contract`, build + prerender, bundle check
+(initial closure 632,432 bytes, `TitleDetail` still deferred). Browser QA on
+the production build against the live API, signed out (the live API does not
+have the new procedures yet): title page, `/settings/profile` → `/login`,
+`/users`, and a public profile at 375 px with no horizontal overflow and no
+console errors. Not run: signed-in flows end to end (they need the new
+backend deployed), a real upload, and the GPT-6.1 Sol review. Implemented
+directly by Claude at the user's request.

@@ -6,6 +6,7 @@ import { Input } from "../components/ui/input";
 import { Loader2, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { useDebounce } from "../hooks/useDebounce";
+import { PeopleLikeYou } from "../components/social/PeopleLikeYou";
 
 export default function UserSearch() {
   usePageMeta("Find people", "Find and follow other WatchWise members.");
@@ -52,9 +53,12 @@ export default function UserSearch() {
         )}
 
         {!q && (
-          <p className="text-center text-muted-foreground py-12 text-sm">
-            Type to search for users by handle or name.
-          </p>
+          <>
+            <PeopleLikeYou limit={8} className="mb-6" />
+            <p className="text-center text-muted-foreground py-6 text-sm">
+              Type to search for users by handle or name.
+            </p>
+          </>
         )}
       </motion.div>
     </div>

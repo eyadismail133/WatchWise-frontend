@@ -73,7 +73,13 @@ export default function UserMenu({ avatarSrc, displayName, username, onLogout }:
             >
               <div
                 className="flex cursor-pointer items-center gap-3 rounded-t-md px-3 py-3 hover:bg-muted/50"
-                onClick={() => username && handleUserResultClick(username)}
+                onClick={() => {
+                  if (username) handleUserResultClick(username);
+                  else {
+                    setDropdownOpen(false);
+                    navigate("/settings/profile");
+                  }
+                }}
               >
                 <Avatar className="h-10 w-10 shrink-0">
                   <AvatarImage src={avatarSrc} alt={displayName} className="object-cover" />

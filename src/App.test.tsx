@@ -38,6 +38,10 @@ vi.mock("./hooks/useAuth", () => ({
 
 vi.mock("./providers/trpcClient", () => ({
   trpc: {
+    social: {
+      friendSignals: { useQuery: () => ({ data: undefined }) },
+      friendsOnTitle: { useQuery: () => ({ data: undefined }) },
+    },
     user: {
       getMyProfile: {
         useQuery: vi.fn(() => ({ data: null, isLoading: false })),

@@ -6,6 +6,7 @@ import { MovieCard, type TitleData } from "./MovieCard";
 
 const authState = { isAuthenticated: false };
 const statusMapData: { id: number; tmdbId: number; mediaType: string; status: string; userRating: number | null }[] = [];
+const friendSignalsData: { current: unknown } = { current: undefined };
 const addMock = vi.fn();
 const removeMock = vi.fn();
 const updateMock = vi.fn();
@@ -20,6 +21,9 @@ vi.mock("@/providers/trpcClient", () => ({
       add: { useMutation: () => ({ mutate: addMock, isPending: false }) },
       update: { useMutation: () => ({ mutate: updateMock, isPending: false }) },
       remove: { useMutation: () => ({ mutate: removeMock, isPending: false }) },
+    },
+    social: {
+      friendSignals: { useQuery: () => ({ data: authState.isAuthenticated ? friendSignalsData.current : undefined }) },
     },
     useUtils: () => ({
       watchlist: {
@@ -60,6 +64,7 @@ describe("MovieCard", () => {
     vi.clearAllMocks();
     authState.isAuthenticated = false;
     statusMapData.length = 0;
+    friendSignalsData.current = undefined;
   });
   afterEach(cleanup);
 
@@ -86,6 +91,34 @@ describe("MovieCard", () => {
     expect(btn.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(btn);
     expect(removeMock).toHaveBeenCalledWith({ id: 9 });
+  });
+
+  it("shows which followed people saved this exact title", () => {
+    authState.isAuthenticated = true;
+    friendSignalsData.current = {
+      friends: [
+        { id: 2, name: "Rana Adel", username: "rana", image: null, avatar: null },
+        { id: 3, name: "Omar", username: "omar", image: null, avatar: null },
+      ],
+      items: [
+        { userId: 2, tmdbId: 42, mediaType: "movie", status: "watched", rating: 5, favorite: false },
+        // Same TMDB id but a TV show: must not count for the movie.
+        { userId: 3, tmdbId: 42, mediaType: "tv", status: "want_to_watch", rating: null, favorite: false },
+      ],
+    };
+    renderCard();
+    expect(screen.getByRole("img", { name: "Rana" })).not.toBeNull();
+    expect(screen.getByText("Rana")).not.toBeNull();
+    expect(screen.queryByRole("img", { name: /Omar/ })).toBeNull();
+  });
+
+  it("shows no friend badge when signed out", () => {
+    friendSignalsData.current = {
+      friends: [{ id: 2, name: "Rana", username: "rana", image: null, avatar: null }],
+      items: [{ userId: 2, tmdbId: 42, mediaType: "movie", status: "watched", rating: null, favorite: false }],
+    };
+    renderCard();
+    expect(screen.queryByRole("img", { name: "Rana" })).toBeNull();
   });
 
   it("adds a new title with its TMDB identity", () => {

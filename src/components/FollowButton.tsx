@@ -18,13 +18,22 @@ export function FollowButton({ userId, className }: FollowButtonProps) {
   const { data, isLoading } = trpc.social.isFollowing.useQuery({ userId }, { enabled: isAuthenticated });
   const isFollowing = data?.isFollowing ?? false;
 
+  // Following changes what the feed, counts and friend badges on posters show.
+  const refreshSocial = () => {
+    void utils.social.isFollowing.invalidate({ userId });
+    void utils.social.followCounts.invalidate();
+    void utils.social.friendSignals.invalidate();
+    void utils.social.friendsOnTitle.invalidate();
+    void utils.activity.feed.invalidate();
+  };
+
   const follow = trpc.social.follow.useMutation({
-    onSuccess: () => utils.social.isFollowing.invalidate({ userId }),
+    onSuccess: refreshSocial,
     onError: (err) => toast.error(err.message),
   });
 
   const unfollow = trpc.social.unfollow.useMutation({
-    onSuccess: () => utils.social.isFollowing.invalidate({ userId }),
+    onSuccess: refreshSocial,
     onError: (err) => toast.error(err.message),
   });
 

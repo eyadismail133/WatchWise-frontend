@@ -231,8 +231,8 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
             >
               {[
                 ...navLinks,
-                ...(isAuthenticated && username
-                  ? [{ label: "My Profile", href: `/u/${username}`, icon: User }]
+                ...(isAuthenticated
+                  ? [{ label: username ? "My Profile" : "Set up profile", href: username ? `/u/${username}` : "/settings/profile", icon: User }]
                   : []),
                 ...(!isAuthenticated ? [{ label: "Sign In", href: "/login", icon: LogIn }] : []),
               ].map((item) => (

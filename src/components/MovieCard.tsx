@@ -13,6 +13,8 @@ import {
 import { trpc } from "@/providers/trpcClient";
 import { toast } from "../lib/toast";
 import { useLibraryItem, useInvalidateLibrary } from "@/hooks/useLibrary";
+import { displayName, namesSummary, useFriendsForTitle } from "@/hooks/useFriends";
+import { FriendAvatars } from "./social/FriendAvatars";
 import { cappedDelay, ease, spring } from "@/lib/motion";
 
 import {
@@ -105,6 +107,7 @@ export function MovieCard({
 
   const { item: watchlistItem, isAuthenticated } = useLibraryItem(tmdbId, mediaType);
   const invalidate = useInvalidateLibrary();
+  const friends = useFriendsForTitle(tmdbId, mediaType);
   const ref = { tmdbId, mediaType };
 
   const addToWatchlist = trpc.watchlist.add.useMutation({
@@ -298,6 +301,19 @@ export function MovieCard({
                 <div className="absolute left-2 top-8 flex items-center gap-0.5 rounded-full bg-[#d4a843] px-1.5 py-0.5 text-[10px] font-bold text-black">
                   <Star className="h-2.5 w-2.5 fill-current" aria-hidden="true" />
                   {currentUserRating}/5
+                </div>
+              )}
+
+              {/* people I follow who saved this title */}
+              {friends.length > 0 && !isCompact && (
+                <div
+                  className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded-full bg-black/70 py-0.5 pl-0.5 pr-2 transition-opacity duration-300 group-hover:opacity-0"
+                  title={`${namesSummary(friends.map((f) => f.user))} saved this`}
+                >
+                  <FriendAvatars users={friends.map((f) => f.user)} max={3} />
+                  {friends.length === 1 && (
+                    <span className="truncate text-[10px] font-medium text-white/90">{displayName(friends[0].user)}</span>
+                  )}
                 </div>
               )}
 

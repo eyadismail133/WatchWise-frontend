@@ -84,6 +84,7 @@ export default function App() {
               <Route path="/guides/:slug" element={<GuideArticle />} />
               <Route path="/u/:username" element={<UserProfile />} />
               <Route path="/u/:username/edit" element={<EditProfile />} />
+              <Route path="/settings/profile" element={<EditProfile />} />
               <Route path="/feed" element={<Feed />} />
               <Route path="/users" element={<UserSearch />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />

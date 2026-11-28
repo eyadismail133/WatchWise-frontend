@@ -29,6 +29,7 @@ import {
 import { toast } from "sonner";
 
 import { CommentsSection } from "../components/CommentsSection";
+import { FriendsOnTitle } from "../components/social/FriendsOnTitle";
 import { trpc } from "../providers/trpcClient";
 import { MovieCard, type TitleData } from "../components/MovieCard";
 import { useAuth } from "../hooks/useAuth";
@@ -594,6 +595,8 @@ export default function TitleDetail() {
                 {title.description || "No synopsis available."}
               </p>
             </Reveal>
+
+            <FriendsOnTitle tmdbId={tmdbId} mediaType={mediaType} />
 
             {/* Next / last episode for TV */}
             {mediaType === "tv" && (title.nextEpisode || title.lastEpisode) && (

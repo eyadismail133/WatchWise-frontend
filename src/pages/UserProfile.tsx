@@ -5,6 +5,7 @@ import { trpc } from "../providers/trpcClient";
 import { useAuth } from "../hooks/useAuth";
 import { FollowButton } from "../components/FollowButton";
 import { ActivityFeed } from "../components/ActivityFeed";
+import { TasteMatchCard } from "../components/social/TasteMatchCard";
 import { MovieCard } from "../components/MovieCard";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { Button } from "../components/ui/button";
@@ -74,7 +75,7 @@ export default function UserProfile() {
               </div>
               <div className="flex gap-2">
                 {isOwner ? (
-                  <Button size="sm" variant="outline" onClick={() => navigate(`/u/${profile.username}/edit`)}>
+                  <Button size="sm" variant="outline" onClick={() => navigate("/settings/profile")}>
                     <Pencil className="w-4 h-4 mr-1.5" />
                     Edit Profile
                   </Button>
@@ -100,6 +101,8 @@ export default function UserProfile() {
             </div>
           </div>
         </div>
+
+        {!isOwner && <TasteMatchCard userId={profile.id} name={profile.name} />}
 
         {/* Tabs */}
         <Tabs defaultValue="favorites">
