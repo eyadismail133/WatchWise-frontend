@@ -541,3 +541,9 @@ Checks: build + prerender, bundle check, lint, 38 tests, `typecheck:contract`,
 Google Search Console 2026-11-28: `public/googlee5b8f5f5afd97e26.html` is the
 HTML-file ownership proof for `https://watchwise.eioverse.com/`. Keep it;
 removing it un-verifies the property.
+
+## Contract hash refresh: 2026-11-28
+
+`src/contracts/app-router.d.ts` was regenerated after the backend moved its
+MCP and OpenAI imports to load on first use. Only the source hash in the header
+changed; the router types are identical. No UI or runtime change.
