@@ -605,3 +605,12 @@ have the new procedures yet): title page, `/settings/profile` → `/login`,
 console errors. Not run: signed-in flows end to end (they need the new
 backend deployed), a real upload, and the GPT-6.1 Sol review. Implemented
 directly by Claude at the user's request.
+
+## Settings route on Hostinger: 2026-11-28
+
+After the social phase 1 deploy, loading `/settings/profile` directly
+returned 404 on Hostinger: `public/.htaccess` lists app routes explicitly, and
+the new route was missing. It is now in the list. `vercel.json` already sends
+unknown paths to the app shell, so it did not need a change. When adding a
+route to `src/App.tsx`, also add it to `public/.htaccess`.
+

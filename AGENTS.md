@@ -196,3 +196,8 @@ reconstruct other users' libraries on the client. When a mutation changes
 who you follow, invalidate `social.friendSignals`, `social.friendsOnTitle`,
 `social.followCounts` and `activity.feed`. Tests that mock `trpcClient` for
 pages that render `MovieCard` or `TitleDetail` need a `social` stub.
+
+New client routes must also be added to the explicit route list in
+`public/.htaccess`, or direct loads return 404 on Hostinger (missed for
+`/settings/profile` on 2026-11-28).
+
