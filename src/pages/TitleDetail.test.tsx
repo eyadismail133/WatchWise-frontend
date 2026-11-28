@@ -3,6 +3,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router";
 import TitleDetail from "./TitleDetail";
+import { useAuth } from "../hooks/useAuth";
 
 const detailsQueryMock = vi.fn(
   (...args: unknown[]): { data: unknown; isLoading: boolean } => {
@@ -406,5 +407,58 @@ describe("TitleDetail artwork and presentation regressions", () => {
     fireEvent.click(screen.getByRole("button", { name: /play trailer/i }));
     const player = screen.getByTitle("Severance video") as HTMLIFrameElement;
     expect(player.src).toContain("youtube-nocookie.com/embed/YoHD9XEInc0");
+  });
+});
+
+describe("TitleDetail: my rating", () => {
+  const renderSignedIn = (item: unknown) => {
+    vi.mocked(useAuth).mockReturnValue({ isAuthenticated: true, isLoading: false, user: { id: "1" }, session: null } as unknown as ReturnType<typeof useAuth>);
+    detailsQueryMock.mockReturnValue({ data: createMockTitle(), isLoading: false });
+    watchlistQueryMock.mockReturnValue({ data: item } as { data: null });
+    return render(
+      <MemoryRouter initialEntries={["/title/movie/101"]}>
+        <Routes>
+          <Route path="/title/:mediaType/:id" element={<TitleDetail />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+  };
+
+  beforeEach(() => vi.clearAllMocks());
+  afterEach(() => cleanup());
+
+  it("shows the rating I gave and lets me change it", () => {
+    renderSignedIn({ id: 7, tmdbId: 101, mediaType: "movie", status: "watched", userRating: 4 });
+    expect(screen.getByRole("img", { name: "You rated it 4 out of 5" })).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    // The dialog starts from my current rating.
+    expect(screen.getByRole("button", { name: "Update rating" })).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "5 stars" }));
+    fireEvent.click(screen.getByRole("button", { name: "Update rating" }));
+    expect(updateWatchlistMock).toHaveBeenCalledWith({ id: 7, userRating: 5 }, expect.any(Object));
+  });
+
+  it("offers to rate a watched title that has no rating yet", () => {
+    renderSignedIn({ id: 8, tmdbId: 101, mediaType: "movie", status: "watched", userRating: null });
+    expect(screen.getByText("Not rated yet")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Rate it" })).not.toBeNull();
+  });
+
+  it("keeps a rating given right after marking an unsaved title watched", () => {
+    renderSignedIn(null);
+    // The add mutation answers with the new row before getByTitle refetches.
+    addWatchlistMock.mockImplementationOnce((_vars, opts: { onSuccess: (item: unknown) => void }) =>
+      opts.onSuccess({ id: 42, userRating: null }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /mark watched/i }));
+    fireEvent.click(screen.getByRole("button", { name: "3 stars" }));
+    fireEvent.click(screen.getByRole("button", { name: "Submit rating" }));
+    expect(updateWatchlistMock).toHaveBeenCalledWith({ id: 42, userRating: 3 }, expect.any(Object));
+  });
+
+  it("shows no rating row for titles I only plan to watch", () => {
+    renderSignedIn({ id: 9, tmdbId: 101, mediaType: "movie", status: "want_to_watch", userRating: null });
+    expect(screen.queryByText("Your rating")).toBeNull();
   });
 });

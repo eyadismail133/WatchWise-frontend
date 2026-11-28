@@ -87,6 +87,8 @@ export function MovieCard({
   const [loaded, setLoaded] = useState(false);
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [userRating, setUserRating] = useState(0);
+  // Row being rated, from the mutation result: a quick rating right after "watched" must not be lost.
+  const [ratingTargetId, setRatingTargetId] = useState<number | null>(null);
   const [hoverStar, setHoverStar] = useState(0);
 
   const isLarge = variant === "large";
@@ -166,19 +168,26 @@ export function MovieCard({
         removeWatchlist.mutate({ id: watchlistItem.id });
       } else if (watchlistItem) {
         updateWatchlist.mutate({ id: watchlistItem.id, status: "watched" });
-        setRatingDialogOpen(true);
+        openRating(watchlistItem.id, watchlistItem.userRating);
       } else {
         addToWatchlist.mutate(
           { tmdbId, mediaType, status: "watched" },
-          { onSuccess: () => setRatingDialogOpen(true) },
+          { onSuccess: (item) => openRating(item.id, item.userRating) },
         );
       }
     });
 
+  function openRating(id: number, current: number | null | undefined) {
+    setRatingTargetId(id);
+    setUserRating(current ?? 0);
+    setRatingDialogOpen(true);
+  }
+
   const handleRate = () => {
-    if (watchlistItem && userRating > 0) {
-      updateWatchlist.mutate({ id: watchlistItem.id, userRating });
-      toast.success(`Rated ${userRating}/5`);
+    const id = ratingTargetId ?? watchlistItem?.id;
+    if (id && userRating > 0) {
+      const stars = userRating;
+      updateWatchlist.mutate({ id, userRating: stars }, { onSuccess: () => toast.success(`Rated ${stars}/5`) });
     }
     setRatingDialogOpen(false);
   };

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useNavigate } from "react-router";
 import Search from "./Search";
 
@@ -38,10 +38,14 @@ vi.mock("../providers/trpcClient", () => ({
   },
 }));
 
-let navigateFn: ReturnType<typeof useNavigate> | null = null;
+/** Stands in for the navbar quick search: changes the URL while Search stays mounted. */
 function NavigatorProbe() {
-  navigateFn = useNavigate();
-  return null;
+  const navigate = useNavigate();
+  return (
+    <button type="button" onClick={() => navigate("/search?q=arrival&tab=tv")}>
+      external search
+    </button>
+  );
 }
 
 const renderSearch = (url = "/search") =>
@@ -91,7 +95,7 @@ describe("Search filters", () => {
   it("follows a new query in the URL while the page stays open", () => {
     renderSearch("/search?q=dune");
     expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("dune");
-    act(() => navigateFn!("/search?q=arrival&tab=tv"));
+    fireEvent.click(screen.getByRole("button", { name: "external search" }));
     expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("arrival");
     expect(screen.getByRole("tab", { name: /TV/ }).getAttribute("aria-selected")).toBe("true");
   });

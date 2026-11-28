@@ -148,6 +148,9 @@ export default function TitleDetail() {
 
   const [ratingDialogOpen, setRatingDialogOpen] = useState(false);
   const [userRating, setUserRating] = useState(0);
+  // The watchlist row being rated: set from the mutation result, so a rating given
+  // right after "Mark Watched" is not lost while getByTitle is still refetching.
+  const [ratingTargetId, setRatingTargetId] = useState<number | null>(null);
   const [failedSources, setFailedSources] = useState<Record<string, boolean>>({});
   const [videoKey, setVideoKey] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -258,11 +261,11 @@ export default function TitleDetail() {
       if (watchlistBusy) return;
       if (watchlistItem) {
         updateWatchlist.mutate({ id: watchlistItem.id, status: "watched" });
-        setRatingDialogOpen(true);
+        openRating(watchlistItem.id, watchlistItem.userRating);
       } else {
         addToWatchlist.mutate(
           { tmdbId, mediaType, status: "watched" },
-          { onSuccess: () => setRatingDialogOpen(true) },
+          { onSuccess: (item) => openRating(item.id, item.userRating) },
         );
       }
     });
@@ -276,9 +279,20 @@ export default function TitleDetail() {
     });
   };
 
+  const openRating = (id: number, current: number | null | undefined) => {
+    setRatingTargetId(id);
+    setUserRating(current ?? 0);
+    setRatingDialogOpen(true);
+  };
+
   const handleRate = () => {
-    if (watchlistItem && userRating > 0) {
-      updateWatchlist.mutate({ id: watchlistItem.id, userRating });
+    const id = ratingTargetId ?? watchlistItem?.id;
+    if (id && userRating > 0) {
+      const stars = userRating;
+      updateWatchlist.mutate(
+        { id, userRating: stars },
+        { onSuccess: () => toast.success(`Rated ${stars}/5`) },
+      );
     }
     setRatingDialogOpen(false);
   };
@@ -579,6 +593,34 @@ export default function TitleDetail() {
                 className="h-11 rounded-full border-white/25 bg-white/5 text-white hover:bg-white/15"
               />
             </motion.div>
+
+            {isAuthenticated && watchlistItem && (watchlistItem.status === "watched" || watchlistItem.userRating) && (
+              <motion.div variants={heroLine} className="mt-4 flex flex-wrap items-center gap-3 text-sm text-white/85">
+                <span className="text-xs font-semibold uppercase tracking-wider text-white/60">Your rating</span>
+                {watchlistItem.userRating ? (
+                  <span className="inline-flex items-center gap-0.5" role="img" aria-label={`You rated it ${watchlistItem.userRating} out of 5`}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        aria-hidden="true"
+                        className={`h-5 w-5 ${star <= watchlistItem.userRating! ? "fill-[#e8c866] text-[#e8c866]" : "text-white/30"}`}
+                      />
+                    ))}
+                    <span className="ml-1.5 font-semibold tabular-nums text-[#e8c866]">{watchlistItem.userRating}/5</span>
+                  </span>
+                ) : (
+                  <span className="text-white/60">Not rated yet</span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => openRating(watchlistItem.id, watchlistItem.userRating)}
+                  disabled={watchlistBusy}
+                  className="rounded-full border border-white/25 px-3 py-1 text-xs font-medium transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a843] disabled:opacity-60"
+                >
+                  {watchlistItem.userRating ? "Change" : "Rate it"}
+                </button>
+              </motion.div>
+            )}
 
             {(title.watchProviders || title.imdbRating) && (
               <motion.div variants={heroLine} className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
@@ -1011,7 +1053,7 @@ export default function TitleDetail() {
               disabled={userRating === 0}
               className="mt-6 w-full bg-[#d4a843] text-background hover:bg-[#e8c866]"
             >
-              Submit Rating
+              {ratingTargetId && watchlistItem?.userRating ? "Update rating" : "Submit rating"}
             </Button>
           </div>
         </DialogContent>

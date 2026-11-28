@@ -717,3 +717,27 @@ Browser QA on the production build against the live API:
 - Discover's filters (genre, decade, language, runtime, streaming service)
   were already working: 20,001 → 3 results.
 
+## Your rating on the title page: 2026-11-28
+
+- Title pages now show a **Your rating** row under the action buttons: your
+  stars and score (for example 4/5), with **Change**, or "Not rated yet" with
+  **Rate it** for watched titles. It is hidden while signed out and for titles
+  only on your want-to-watch list. The rating dialog starts from your current
+  rating, and its button says "Update rating" when changing one.
+- **Fixed a lost-rating bug** on both the title page and movie cards. After
+  "Mark Watched" on a title not yet in your library, the dialog opened before
+  the watchlist query had refetched, so a quick rating was ignored. The
+  dialog now rates the row returned by the add mutation. The "Rated n/5"
+  toast appears only after the save succeeds.
+
+Checks: lint 0/0, 63 tests in 19 files (4 new in `TitleDetail.test.tsx`: shows
+and changes my rating, "Rate it" for unrated, quick rating after Mark Watched
+is saved, no row for want-to-watch), `typecheck:contract`, build, bundle
+check (initial closure 636,003 bytes), `git diff --check`. The production
+build renders the title page signed out with no rating row. The signed-in
+display is covered by tests, not by a live account.
+
+Correction to the previous record: its lint result was misread. The new
+`Search.test.tsx` had a `react-hooks/globals` error. It is fixed here
+(the probe now navigates through a button), and lint is clean.
+
