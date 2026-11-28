@@ -12,6 +12,7 @@ const TasteProfile = lazy(() => import("./pages/TasteProfile"));
 const TitleDetail = lazy(() => import("./pages/TitleDetail"));
 const Blend = lazy(() => import("./pages/Blend"));
 const Inbox = lazy(() => import("./pages/Inbox"));
+const Wrapped = lazy(() => import("./pages/Wrapped"));
 const Login = lazy(() => import("./pages/Login"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const UserProfile = lazy(() => import("./pages/UserProfile"));
@@ -86,6 +87,7 @@ export default function App() {
               <Route path="/guides/:slug" element={<GuideArticle />} />
               <Route path="/u/:username" element={<UserProfile />} />
               <Route path="/u/:username/edit" element={<EditProfile />} />
+              <Route path="/u/:username/wrapped" element={<Wrapped />} />
               <Route path="/settings/profile" element={<EditProfile />} />
               <Route path="/blend/:username" element={<Blend />} />
               <Route path="/inbox" element={<Inbox />} />

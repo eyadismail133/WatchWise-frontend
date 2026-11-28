@@ -30,6 +30,8 @@ export function NotificationText({ n }: { n: NotificationRow }) {
       return <>{who} watched {title}, which you sent them</>;
     case "friend_watched_from_list":
       return <>{who} watched {title} from your watchlist</>;
+    case "activity_reaction":
+      return n.tmdbId ? <>{who} reacted to your activity on {title}</> : <>{who} reacted to your activity</>;
     default:
       return <>{who} did something</>;
   }

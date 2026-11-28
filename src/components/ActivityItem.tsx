@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 import { timeAgo } from "../lib/time";
+import { ReactionBar } from "./social/ReactionBar";
+import type { ReactionSummary } from "../lib/reactions";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { BookmarkPlus, Heart, Eye, Star, MessageSquare, UserPlus } from "lucide-react";
 
@@ -26,6 +28,7 @@ export interface ActivityItemProps {
       image: string | null;
       avatar: string | null;
     };
+    reactions?: ReactionSummary;
   };
 }
 
@@ -115,6 +118,7 @@ export function ActivityItem({ activity }: ActivityItemProps) {
         )}
 
         <p className="text-xs text-muted-foreground mt-1">{timeAgo(createdAt)}</p>
+        <ReactionBar activityId={activity.id} initial={activity.reactions} />
       </div>
 
       {/* Poster on right for larger display when no inline poster */}

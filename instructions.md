@@ -143,3 +143,9 @@ Run the GPT-6.1 Sol review on both diffs before landing.
 Process semantics unchanged. Implemented directly by Claude with the backend
 change of the same date. The contract was regenerated from the backend. Deploy
 the backend (after its migration) before this frontend.
+
+## Social phase 3 change record: 2026-11-28
+
+Process semantics unchanged. Implemented directly by Claude with the backend
+change of the same date. The contract was regenerated. Deploy the backend
+(after its migration) before this frontend.

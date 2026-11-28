@@ -646,3 +646,26 @@ Checks: lint 0/0, 49 tests in 15 files (new: `SendToFriendDialog`,
 production build, signed out: `/inbox` and `/blend/mama` show the sign-in
 state, and the title page shows the Send button with no overflow at 375 px and
 no console errors. Signed-in flows need the backend and its migration live.
+
+## Social phase 3: reactions, Taste DNA, badges, Wrapped: 2026-11-28
+
+- **Reactions:** every feed and profile activity item has 🔥 ❤️ 😂 😮 😢
+  buttons (`components/social/ReactionBar.tsx`, helpers in
+  `src/lib/reactions.ts`). A tap updates at once and rolls back if the server
+  refuses; tapping again removes it. The owner gets a notification.
+- **Taste DNA tab** on profiles (`components/social/TasteDNA.tsx`): taste
+  personality, watched / movie-hours / average-rating / badge counts, a genre
+  DNA bar, decade and rating bars, top directors, and a badge grid with
+  progress bars for locked badges. The tab row now scrolls sideways on narrow
+  screens.
+- **Wrapped** (`/u/:username/wrapped?year=`, `src/pages/Wrapped.tsx`): one
+  card each for titles watched, screen time, personality, favorite of the
+  year, busiest month, taste twin, hottest take, and first and latest watch.
+  It has a year switcher and a Share button (share sheet, or copy link).
+  `public/.htaccess` allows `/u/:username/wrapped`.
+
+Checks: lint 0/0, 54 tests in 17 files (new: `ReactionBar`, `reactions`),
+`typecheck:contract`, build + prerender, bundle check (initial closure
+633,806 bytes). Browser QA at 375 px on the production build: profile tabs
+scroll without page overflow, and Wrapped renders its shell. Live data needs
+the backend deploy.

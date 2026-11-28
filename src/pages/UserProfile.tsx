@@ -6,11 +6,12 @@ import { useAuth } from "../hooks/useAuth";
 import { FollowButton } from "../components/FollowButton";
 import { ActivityFeed } from "../components/ActivityFeed";
 import { TasteMatchCard } from "../components/social/TasteMatchCard";
+import { TasteDNA } from "../components/social/TasteDNA";
 import { MovieCard } from "../components/MovieCard";
 import { Avatar, AvatarFallback, AvatarImage } from "../components/ui/avatar";
 import { Button } from "../components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
-import { Loader2, Pencil, Lock, Heart, BookmarkPlus, Activity, Popcorn } from "lucide-react";
+import { Loader2, Pencil, Lock, Heart, BookmarkPlus, Activity, Popcorn, Dna } from "lucide-react";
 import { motion } from "motion/react";
 
 export default function UserProfile() {
@@ -114,10 +115,14 @@ export default function UserProfile() {
 
         {/* Tabs */}
         <Tabs defaultValue="favorites">
-          <TabsList className="mb-6">
+          <TabsList className="mb-6 h-auto max-w-full justify-start overflow-x-auto">
             <TabsTrigger value="favorites">
               <Heart className="w-4 h-4 mr-1.5" />
               Favorites
+            </TabsTrigger>
+            <TabsTrigger value="dna">
+              <Dna className="w-4 h-4 mr-1.5" />
+              Taste DNA
             </TabsTrigger>
             <TabsTrigger value="activity">
               <Activity className="w-4 h-4 mr-1.5" />
@@ -144,6 +149,12 @@ export default function UserProfile() {
                   ? "Pick your top 5 favorites in Edit Profile."
                   : "No featured favorites yet."}
               </p>
+            )}
+          </TabsContent>
+
+          <TabsContent value="dna">
+            {profile.username && (
+              <TasteDNA username={profile.username} isOwner={isOwner} wrappedYear={new Date().getFullYear()} />
             )}
           </TabsContent>
 
