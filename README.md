@@ -669,3 +669,18 @@ Checks: lint 0/0, 54 tests in 17 files (new: `ReactionBar`, `reactions`),
 633,806 bytes). Browser QA at 375 px on the production build: profile tabs
 scroll without page overflow, and Wrapped renders its shell. Live data needs
 the backend deploy.
+
+## Card quick actions fix: 2026-11-28
+
+On desktop, clicking a card's **Add to watchlist** or **Mark watched** button
+opened the title page instead. The hover tilt used `transform-style:
+preserve-3d`, so the browser depth-sorted the poster link above the buttons.
+At the button's center, `document.elementFromPoint` returned the
+`/title/movie/1726` link. The tilt is now flat (rotation without
+`preserve-3d`), so the buttons stay on top. Checked on the production build:
+all 15 visible buttons on `/discover` get the click while hovered. A real
+click on "Add Iron Man to watchlist" stays on `/discover` and shows the
+sign-in toast (signed out). At 375 px, 8/8 buttons get the tap. Lint, 54 tests
+and the bundle check pass. jsdom can't reproduce 3D hit-testing, so there is
+no automated regression test for this.
+

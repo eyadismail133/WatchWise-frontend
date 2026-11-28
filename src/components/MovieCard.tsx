@@ -235,7 +235,9 @@ export function MovieCard({
           whileHover={canHover ? { y: -6 } : undefined}
           whileTap={{ scale: 0.97 }}
           transition={spring.snappy}
-          style={canHover ? { rotateX, rotateY, transformStyle: "preserve-3d" } : undefined}
+          // Flat tilt on purpose: with transform-style: preserve-3d the browser depth-sorts the
+          // poster link above the quick-action buttons, so clicks on them opened the title page.
+          style={canHover ? { rotateX, rotateY } : undefined}
           className={`relative z-10 ${typeof rank === "number" ? "ml-8" : ""}`}
         >
           <Link
