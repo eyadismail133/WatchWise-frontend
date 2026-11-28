@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { Routes, Route, useLocation } from "react-router";
+import { useScrollMemory } from "./hooks/useScrollMemory";
 import { AnimatePresence, motion } from "motion/react";
 import { AppLayout } from "./components/AppLayout";
 import { pageTransition } from "./lib/motion";
@@ -49,6 +50,8 @@ function RouteLoadingFallback() {
 
 export default function App() {
   const location = useLocation();
+  // New pages start at the top; Back/Forward returns to the previous scroll position.
+  const onPageEntered = useScrollMemory();
 
   return (
     <AppLayout>
@@ -56,9 +59,7 @@ export default function App() {
       <AnimatePresence
         mode="wait"
         initial={false}
-        onExitComplete={() =>
-          window.scrollTo({ top: 0, left: 0, behavior: "instant" })
-        }
+        onExitComplete={onPageEntered}
       >
         <motion.div
           key={location.pathname}

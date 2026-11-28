@@ -684,3 +684,36 @@ sign-in toast (signed out). At 375 px, 8/8 buttons get the tap. Lint, 54 tests
 and the bundle check pass. jsdom can't reproduce 3D hit-testing, so there is
 no automated regression test for this.
 
+## Back keeps your place, and search filters: 2026-11-28
+
+- **Back/Forward returns to where you were.** `App.tsx` used to scroll to the
+  top after every page change, Back included. `src/hooks/useScrollMemory.ts`
+  now saves the scroll position per history entry (session storage) and sets
+  `history.scrollRestoration` to `manual`. A new page (link) starts at the
+  top. Back/Forward restores the saved position, retrying for up to 2.5 s
+  while lazy pages and queries grow the page, and stops if you scroll.
+  Changing filters on the same page keeps your scroll.
+  `src/hooks/useHistoryState.ts` remembers state per history entry. Discover
+  and Search use it for their "Load more" page count, so Back brings back
+  every page you had loaded.
+- **Search filters:** before you type a query, the All/Movies/TV/People
+  filter used to do nothing ("Popular right now" was always a mixed list).
+  It now shows popular movies, shows or people (weekly trending people, like
+  Home, since TMDB's daily list surfaced adult performers). Search also
+  follows URL changes while it stays open (quick search, Back/Forward) and
+  ignores unknown `?tab=` values. On screens 420 px or narrower, segmented
+  controls hide their icons so all four options fit instead of People being
+  cut off.
+
+Checks: lint 0/0, 59 tests in 19 files (new: `Search`, `useHistoryState`),
+`typecheck:contract`, build, bundle check (initial closure 635,853 bytes).
+Browser QA on the production build against the live API:
+- Home: scrolled to 1694 px, opened a title (it starts at 0), pressed Back,
+  landed at 1686 px.
+- Discover with Horror + 1990s: 1192 px → Back → 1187 px, filters kept.
+  Forward opens the title at the top.
+- Discover after two "Load more": 3967 px → Back → 3959 px, all pages back.
+- At 375 px the Search filters fit, and TV/People switch the popular lists.
+- Discover's filters (genre, decade, language, runtime, streaming service)
+  were already working: 20,001 → 3 results.
+

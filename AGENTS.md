@@ -204,3 +204,8 @@ New client routes must also be added to the explicit route list in
 Phase 2 social pages (`/blend/:username`, `/inbox`) are listed in
 `public/.htaccess`. Tests that render `TitleDetail` need a `suggestion` stub
 (`recipients`, `send`) in their `trpcClient` mock.
+
+Scroll position is handled centrally by `useScrollMemory` in `App.tsx`; don't
+add per-page `scrollTo(0)` on mount. Keep list "Load more" counts in
+`useHistoryState` so Back can restore the full list.
+

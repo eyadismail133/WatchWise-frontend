@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useHistoryState } from "../hooks/useHistoryState";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useSearchParams } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
@@ -38,7 +39,8 @@ export default function Search() {
   const [params, setParams] = useSearchParams();
   usePageMeta("Search", "Search movies, TV shows, actors and directors on WatchWise.");
   const [query, setQuery] = useState(params.get("q") ?? "");
-  const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) || "all");
+  const initialTab = params.get("tab") as Tab | null;
+  const [tab, setTab] = useState<Tab>(initialTab && ["all", "movie", "tv", "people"].includes(initialTab) ? initialTab : "all");
   const [recent, setRecent] = useState<string[]>(() => (typeof window === "undefined" ? [] : readRecent()));
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,12 +48,25 @@ export default function Search() {
   const active = debounced.length >= 2;
 
   // Keep the URL shareable (?q=…&tab=…) without adding history entries per keystroke.
+  const written = useRef(params.toString());
   useEffect(() => {
     const next = new URLSearchParams();
     if (debounced) next.set("q", debounced);
     if (tab !== "all") next.set("tab", tab);
+    written.current = next.toString();
     setParams(next, { replace: true });
   }, [debounced, tab, setParams]);
+
+  // Follow URL changes made elsewhere (navbar quick search, back/forward) while this page stays mounted.
+  const urlState = params.toString();
+  useEffect(() => {
+    if (urlState === written.current) return;
+    written.current = urlState;
+    const fromUrl = new URLSearchParams(urlState);
+    setQuery(fromUrl.get("q") ?? "");
+    const t = fromUrl.get("tab") as Tab | null;
+    setTab(t && ["all", "movie", "tv", "people"].includes(t) ? t : "all");
+  }, [urlState]);
 
   // Remember meaningful searches.
   useEffect(() => {
@@ -67,7 +82,12 @@ export default function Search() {
   }, [active, debounced]);
 
   const all = trpc.movie.searchAll.useQuery({ query: debounced }, { enabled: active && tab === "all" });
-  const trending = trpc.movie.trending.useQuery({ timeWindow: "day" }, { enabled: !active });
+  // Before a search, "Popular right now" follows the selected filter too.
+  const trending = trpc.movie.trending.useQuery(
+    { timeWindow: "day", mediaType: tab === "people" ? "all" : tab },
+    { enabled: !active && tab !== "people" },
+  );
+  const trendingPeople = trpc.movie.trendingPeople.useQuery({ timeWindow: "week" }, { enabled: !active && tab === "people" });
 
   const clear = () => {
     setQuery("");
@@ -165,8 +185,28 @@ export default function Search() {
                 </section>
               )}
               <section aria-labelledby="popular-heading">
-                <SectionHeader id="popular-heading" title="Popular right now" icon={TrendingUp} accent="#e86a5c" subtitle="Type at least 2 characters to search" />
-                {trending.isError ? (
+                <SectionHeader
+                  id="popular-heading"
+                  title={tab === "movie" ? "Popular movies right now" : tab === "tv" ? "Popular shows right now" : tab === "people" ? "Popular people right now" : "Popular right now"}
+                  icon={TrendingUp}
+                  accent="#e86a5c"
+                  subtitle="Type at least 2 characters to search"
+                />
+                {tab === "people" ? (
+                  trendingPeople.isError ? (
+                    <ErrorState onRetry={() => trendingPeople.refetch()} />
+                  ) : trendingPeople.isLoading ? (
+                    <div className="grid grid-cols-3 gap-6 sm:grid-cols-4 md:grid-cols-6">
+                      {Array.from({ length: 12 }, (_, i) => <div key={i} className="shimmer mx-auto h-28 w-28 rounded-full" />)}
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 md:grid-cols-6">
+                      {(trendingPeople.data?.results ?? []).map((p, i) => (
+                        <PersonCard key={p.id} id={p.id} name={p.name} image={p.image} caption={p.knownFor.slice(0, 2).join(", ")} secondary={p.knownForDepartment} index={i} />
+                      ))}
+                    </div>
+                  )
+                ) : trending.isError ? (
                   <ErrorState onRetry={() => trending.refetch()} />
                 ) : (
                   <div className={grid}>
@@ -243,7 +283,7 @@ function NoResults({ query }: { query: string }) {
 }
 
 function PagedTitles({ query, mediaType }: { query: string; mediaType: "movie" | "tv" }) {
-  const [pages, setPages] = useState(1);
+  const [pages, setPages] = useHistoryState(`search-pages-${mediaType}-${query}`, 1);
   const first = trpc.movie.searchTitles.useQuery({ query, mediaType, page: 1 });
   if (first.isLoading) return <div className={grid}>{Array.from({ length: 12 }, (_, i) => <SkeletonCard key={i} />)}</div>;
   if (first.isError) return <ErrorState onRetry={() => first.refetch()} />;

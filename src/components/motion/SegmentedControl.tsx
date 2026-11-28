@@ -57,7 +57,8 @@ export function SegmentedControl<T extends string>({
                   className="absolute inset-0 -z-10 rounded-full bg-[#d4a843] shadow-[0_0_24px_rgba(212,168,67,0.35)]"
                 />
               )}
-              {Icon && <Icon className="w-4 h-4" aria-hidden="true" />}
+              {/* Icons drop on very narrow screens so every option fits without hidden scrolling. */}
+              {Icon && <Icon className="h-4 w-4 max-[420px]:hidden" aria-hidden="true" />}
               <span className="whitespace-nowrap">{option.label}</span>
               {typeof option.count === "number" && (
                 <span

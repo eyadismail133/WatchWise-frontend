@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useHistoryState } from "../hooks/useHistoryState";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useSearchParams, Link, useNavigate } from "react-router";
 import { AnimatePresence, motion, useInView } from "motion/react";
@@ -130,7 +131,8 @@ export default function Discover() {
   const filterKey = JSON.stringify(filters);
 
   const [showFilters, setShowFilters] = useState(false);
-  const [pages, setPages] = useState(1);
+  // Remembered per history entry so Back returns to the same results and scroll position.
+  const [pages, setPages] = useHistoryState("discover-pages", 1);
   const [lastKey, setLastKey] = useState(filterKey);
   if (lastKey !== filterKey) {
     setLastKey(filterKey);
