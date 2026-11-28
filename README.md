@@ -614,3 +614,9 @@ the new route was missing. It is now in the list. `vercel.json` already sends
 unknown paths to the app shell, so it did not need a change. When adding a
 route to `src/App.tsx`, also add it to `public/.htaccess`.
 
+## Contract refresh for avatar upload fix: 2026-11-28
+
+`src/contracts/app-router.d.ts` was regenerated after the backend changed the
+fields of `user.avatarUploadParams` (`folder` removed; path now in `public_id`;
+`invalidate` added). The client forwards the signed fields as given, so no UI
+code changed.
