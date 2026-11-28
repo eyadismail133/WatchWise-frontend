@@ -123,3 +123,10 @@ invalid bundle variants were rejected in read-only in-memory probes. Production
 movie/TV direct links passed visual checks at 375/768/1440, including readable
 hero controls and tablet navigation without overlap. No account writes were
 used. Preserve these checks for later changes and update this record with README.
+
+## Watch free change record: 2026-11-28
+
+Process semantics unchanged. The provider UI change (free offers first and
+highlighted) was implemented directly by Claude at the user's request, without
+the Antigravity relay. Gates and browser checks are recorded in README. Run
+the normal GPT-6.1 Sol review on this diff before landing.

@@ -547,3 +547,20 @@ removing it un-verifies the property.
 `src/contracts/app-router.d.ts` was regenerated after the backend moved its
 MCP and OpenAI imports to load on first use. Only the source hash in the header
 changed; the router types are identical. No UI or runtime change.
+
+## "Watch free" highlight: 2026-11-28
+
+"Where to watch" on title pages now lists TMDB's free and ad-supported offers
+first, as a gold **Watch free** group (e.g. Tubi, Pluto TV, Kanopy), with the
+hint "Free with ads or with a library card" in the full section. The hero
+strip keeps the group first in compact form. Data is unchanged: it is the
+existing `watchProviders.free` list (TMDB `free` + `ads`), so no backend,
+contract or API change. File: `src/components/title/WatchProviders.tsx`, test
+`WatchProviders.test.tsx` (order, highlight label, accessible link names,
+empty free list).
+
+Checks: lint 0/0, 41 tests in 12 files, `typecheck:contract`, build +
+prerender, bundle check (initial closure 630,157 bytes), `git diff --check`.
+Browser QA on the production build against the live API (read-only): The
+Hunger Games (TMDB 70160, region US) at 1440/768/375 with no horizontal
+overflow. Implemented directly by Claude; the Sol review has not run yet.
