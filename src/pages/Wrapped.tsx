@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router";
+import { profilePath } from "../lib/profile";
 import { motion } from "motion/react";
 import { CalendarDays, Clock, Flame, Loader2, Lock, Share2, Sparkles, Trophy, Users } from "lucide-react";
 import { toast } from "sonner";
@@ -111,7 +112,7 @@ export default function Wrapped() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#d4a843]">WatchWise Wrapped</p>
             <h1 className="mt-1 font-display text-4xl font-bold sm:text-5xl">{data.year}</h1>
             <p className="mt-2 text-muted-foreground">
-              <Link to={`/u/${data.user.username}`} className="font-semibold text-foreground hover:underline">{data.user.name}</Link>
+              <Link to={profilePath(data.user)} className="font-semibold text-foreground hover:underline">{data.user.name}</Link>
               {data.watchedCount > 0 ? <> watched <strong className="text-foreground">{data.watchedCount}</strong> title{data.watchedCount === 1 ? "" : "s"} this year.</> : " hasn't marked anything watched this year yet."}
             </p>
           </Card>
@@ -162,7 +163,7 @@ export default function Wrapped() {
                     <MatchRing percent={data.tasteTwin.percent} size={56} />
                     <div className="min-w-0">
                       <Kicker icon={Users}>Taste twin</Kicker>
-                      <Link to={`/u/${data.tasteTwin.user.username}`} className="block truncate font-semibold hover:underline">{data.tasteTwin.user.name}</Link>
+                      <Link to={profilePath(data.tasteTwin.user)} className="block truncate font-semibold hover:underline">{data.tasteTwin.user.name}</Link>
                       <p className="text-xs text-muted-foreground">{data.tasteTwin.label}</p>
                     </div>
                   </Card>

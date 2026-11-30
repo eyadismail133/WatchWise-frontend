@@ -54,14 +54,9 @@ export default function Feed() {
               <p className="text-xs text-muted-foreground">Activity from people you follow</p>
             </div>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate("/discover")}
-            className="hidden sm:flex"
-          >
-            <Compass className="w-4 h-4 mr-1.5" />
-            Discover
+          <Button variant="outline" size="sm" onClick={() => navigate("/users")}>
+            <Users className="w-4 h-4 mr-1.5" />
+            Find people
           </Button>
         </div>
 

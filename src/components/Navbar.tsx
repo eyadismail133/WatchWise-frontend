@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import { profilePath } from "../lib/profile";
 import { lazy, Suspense, useEffect, useState } from "react";
 import {
   AnimatePresence,
@@ -20,6 +21,7 @@ import {
   User,
   Command as CommandIcon,
   CalendarDays,
+  Users,
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
@@ -202,7 +204,7 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
                 <NotificationBell />
               </Suspense>
               <Suspense fallback={<UserMenuButton avatarSrc={avatarSrc} displayName={displayName} />}>
-                <UserMenu avatarSrc={avatarSrc} displayName={displayName} username={username} onLogout={logout} />
+                <UserMenu avatarSrc={avatarSrc} displayName={displayName} username={username} userId={profile?.id} onLogout={logout} />
               </Suspense>
             </>
           ) : (
@@ -240,7 +242,10 @@ export function Navbar({ mobileMenuOpen, onMobileMenuToggle }: NavbarProps) {
               {[
                 ...navLinks,
                 ...(isAuthenticated
-                  ? [{ label: username ? "My Profile" : "Set up profile", href: username ? `/u/${username}` : "/settings/profile", icon: User }]
+                  ? [
+                      { label: "My Profile", href: profile ? profilePath(profile) : "/settings/profile", icon: User },
+                      { label: "Find people", href: "/users", icon: Users },
+                    ]
                   : []),
                 ...(!isAuthenticated ? [{ label: "Sign In", href: "/login", icon: LogIn }] : []),
               ].map((item) => (

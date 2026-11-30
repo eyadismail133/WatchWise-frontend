@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { profilePath } from "../lib/profile";
 import { Link, useSearchParams } from "react-router";
 import { Bell, BookmarkPlus, Check, Eye, Inbox as InboxIcon, Loader2, Send, X } from "lucide-react";
 import { toast } from "sonner";
@@ -146,7 +147,7 @@ function ForYouTab() {
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
                   <MiniAvatar user={s.sender} />
-                  <Link to={`/u/${s.sender.username}`} className="font-semibold text-foreground hover:underline">{s.sender.name}</Link>
+                  <Link to={profilePath(s.sender)} className="font-semibold text-foreground hover:underline">{s.sender.name}</Link>
                   sent you <TitleLabel tmdbId={s.tmdbId} mediaType={s.mediaType} />
                 </p>
                 {s.note && <p className="mt-1 text-sm italic">“{s.note}”</p>}
@@ -196,7 +197,7 @@ function SentTab() {
               <p className="flex flex-wrap items-center gap-1.5 text-muted-foreground">
                 <TitleLabel tmdbId={s.tmdbId} mediaType={s.mediaType} /> to
                 <MiniAvatar user={s.recipient} />
-                <Link to={`/u/${s.recipient.username}`} className="font-semibold text-foreground hover:underline">{s.recipient.name}</Link>
+                <Link to={profilePath(s.recipient)} className="font-semibold text-foreground hover:underline">{s.recipient.name}</Link>
               </p>
               {s.note && <p className="mt-0.5 truncate italic text-muted-foreground">“{s.note}”</p>}
               <p className={`mt-1 inline-flex items-center gap-1 text-xs ${s.status === "watched" ? "text-emerald-300" : "text-muted-foreground"}`}>

@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { profilePath } from "../lib/profile";
 import { timeAgo } from "../lib/time";
 import { ReactionBar } from "./social/ReactionBar";
 import type { ReactionSummary } from "../lib/reactions";
@@ -47,7 +48,7 @@ export function ActivityItem({ activity }: ActivityItemProps) {
   const { user, type, tmdbId, mediaType, createdAt } = activity;
   const config = typeConfig[type] ?? typeConfig.added_to_watchlist;
   const Icon = config.icon;
-  const profileUrl = user.username ? `/u/${user.username}` : "#";
+  const profileUrl = profilePath(user);
   const titleUrl = tmdbId && mediaType ? `/title/${mediaType}/${tmdbId}` : null;
   const meta = activity.metadata as Record<string, unknown> | null;
   const titleName = meta?.titleName as string | undefined;
@@ -55,6 +56,7 @@ export function ActivityItem({ activity }: ActivityItemProps) {
   const rating = meta?.rating as number | undefined;
   const targetName = meta?.targetName as string | undefined;
   const targetUsername = meta?.targetUsername as string | undefined;
+  const targetUserId = typeof meta?.targetUserId === "number" ? meta.targetUserId : null;
 
   return (
     <div className="flex gap-3 py-3.5 group">
@@ -89,9 +91,9 @@ export function ActivityItem({ activity }: ActivityItemProps) {
         </div>
 
         {/* Followed user link */}
-        {type === "followed_user" && (targetUsername || targetName) && (
+        {type === "followed_user" && (targetUsername || targetName) && (targetUsername || targetUserId) && (
           <Link
-            to={targetUsername ? `/u/${targetUsername}` : "#"}
+            to={targetUsername ? `/u/${targetUsername}` : profilePath({ id: targetUserId!, username: null })}
             className="mt-0.5 block text-sm text-[#d4a843] hover:underline font-medium truncate"
           >
             {targetUsername ? `@${targetUsername}` : targetName}

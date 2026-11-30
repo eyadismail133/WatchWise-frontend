@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { profilePath } from "../../lib/profile";
 import { Heart, Star, Users } from "lucide-react";
 import { trpc } from "../../providers/trpcClient";
 import { useAuth } from "../../hooks/useAuth";
@@ -47,7 +48,7 @@ export function FriendsOnTitle({ tmdbId, mediaType }: FriendsOnTitleProps) {
         {items.slice(0, 6).map((i) => (
           <li key={i.user.id}>
             <Link
-              to={i.user.username ? `/u/${i.user.username}` : "#"}
+              to={profilePath(i.user)}
               className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4a843]"
             >
               <Avatar className="h-8 w-8">

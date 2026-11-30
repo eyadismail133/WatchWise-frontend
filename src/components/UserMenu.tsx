@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { profilePath } from "../lib/profile";
 import { Link, useNavigate } from "react-router";
-import { BookmarkPlus, LogOut, SearchIcon, User, UserCircle } from "lucide-react";
+import { BookmarkPlus, Inbox, LogOut, SearchIcon, User, UserCircle, Users } from "lucide-react";
 import { Input } from "./ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import {
@@ -18,12 +19,13 @@ export interface UserMenuProps {
   avatarSrc: string;
   displayName: string;
   username?: string | null;
+  userId?: number;
   onLogout: () => void;
 }
 
 /** Signed-in account menu. Loaded lazily by the Navbar: Radix menu, popper and
  * focus code stay out of the startup bundle (signed-out visitors never load it). */
-export default function UserMenu({ avatarSrc, displayName, username, onLogout }: UserMenuProps) {
+export default function UserMenu({ avatarSrc, displayName, username, userId, onLogout }: UserMenuProps) {
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [userSearch, setUserSearch] = useState("");
@@ -35,10 +37,10 @@ export default function UserMenu({ avatarSrc, displayName, username, onLogout }:
     { enabled: debouncedSearch.length >= 1 },
   );
 
-  const handleUserResultClick = (uname: string) => {
+  const openProfile = (path: string) => {
     setDropdownOpen(false);
     setUserSearch("");
-    navigate(`/u/${uname}`);
+    navigate(path);
   };
 
   return (
@@ -73,13 +75,7 @@ export default function UserMenu({ avatarSrc, displayName, username, onLogout }:
             >
               <div
                 className="flex cursor-pointer items-center gap-3 rounded-t-md px-3 py-3 hover:bg-muted/50"
-                onClick={() => {
-                  if (username) handleUserResultClick(username);
-                  else {
-                    setDropdownOpen(false);
-                    navigate("/settings/profile");
-                  }
-                }}
+                onClick={() => openProfile(userId != null ? profilePath({ id: userId, username }) : "/settings/profile")}
               >
                 <Avatar className="h-10 w-10 shrink-0">
                   <AvatarImage src={avatarSrc} alt={displayName} className="object-cover" />
@@ -122,7 +118,7 @@ export default function UserMenu({ avatarSrc, displayName, username, onLogout }:
                           key={u.id}
                           type="button"
                           className="flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-muted/50"
-                          onClick={() => u.username && handleUserResultClick(u.username)}
+                          onClick={() => openProfile(profilePath(u))}
                         >
                           <Avatar className="h-7 w-7 shrink-0">
                             <AvatarImage src={u.image ?? u.avatar ?? ""} alt={u.name} className="object-cover" />
@@ -148,6 +144,18 @@ export default function UserMenu({ avatarSrc, displayName, username, onLogout }:
               <DropdownMenuSeparator className="my-0" />
     
               <div className="p-1">
+                <DropdownMenuItem asChild>
+                  <Link to="/users">
+                    <Users className="mr-2 h-4 w-4" />
+                    Find people
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/inbox">
+                    <Inbox className="mr-2 h-4 w-4" />
+                    Inbox
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/taste">
                     <UserCircle className="mr-2 h-4 w-4" />

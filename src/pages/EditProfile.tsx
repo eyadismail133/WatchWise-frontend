@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { profilePath } from "../lib/profile";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { Navigate, useNavigate } from "react-router";
 import { trpc } from "../providers/trpcClient";
@@ -200,8 +201,7 @@ export function EditProfileForm({ profile, favorites }: EditProfileFormProps) {
     try {
       await Promise.all(tasks);
       toast.success("Profile updated!");
-      // Without a username there is no public profile page to land on yet.
-      if (destinationUsername) navigate(`/u/${destinationUsername}`);
+      navigate(destinationUsername ? `/u/${destinationUsername}` : profilePath(profile));
     } catch {
       // individual errors already toasted
     }
@@ -428,7 +428,7 @@ export function EditProfileForm({ profile, favorites }: EditProfileFormProps) {
           </Button>
           <Button
             variant="outline"
-            onClick={() => navigate(`/u/${profile.username}`)}
+            onClick={() => navigate(profilePath(profile))}
             disabled={busy}
           >
             Cancel

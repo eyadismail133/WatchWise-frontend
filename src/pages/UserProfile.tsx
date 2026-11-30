@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { profileHandle } from "../lib/profile";
 import { usePageMeta } from "../hooks/usePageMeta";
 import { useParams, Link, useNavigate } from "react-router";
 import { trpc } from "../providers/trpcClient";
@@ -83,8 +84,8 @@ export default function UserProfile() {
                 ) : (
                   <>
                     <FollowButton userId={profile.id} />
-                    {me && profile.isWatchlistPublic && profile.username && (
-                      <Button size="sm" variant="outline" onClick={() => navigate(`/blend/${profile.username}`)}>
+                    {me && profile.isWatchlistPublic && (
+                      <Button size="sm" variant="outline" onClick={() => navigate(`/blend/${profileHandle(profile)}`)}>
                         <Popcorn className="w-4 h-4 mr-1.5" aria-hidden="true" />
                         Blend
                       </Button>
@@ -153,9 +154,7 @@ export default function UserProfile() {
           </TabsContent>
 
           <TabsContent value="dna">
-            {profile.username && (
-              <TasteDNA username={profile.username} isOwner={isOwner} wrappedYear={new Date().getFullYear()} />
-            )}
+            <TasteDNA username={profileHandle(profile)} isOwner={isOwner} wrappedYear={new Date().getFullYear()} />
           </TabsContent>
 
           <TabsContent value="activity">
@@ -165,7 +164,7 @@ export default function UserProfile() {
                 <p>This user's activity is private.</p>
               </div>
             ) : (
-              <ActivityFeed username={profile.username ?? undefined} />
+              <ActivityFeed username={profileHandle(profile)} />
             )}
           </TabsContent>
 
@@ -178,7 +177,7 @@ export default function UserProfile() {
                   </Link>
                 </p>
               ) : (
-                <PublicWatchlist username={profile.username!} />
+                <PublicWatchlist username={profileHandle(profile)} />
               )}
             </TabsContent>
           )}

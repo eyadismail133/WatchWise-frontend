@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { profilePath } from "../lib/profile";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { FollowButton } from "./FollowButton";
 import { useAuth } from "../hooks/useAuth";
@@ -20,7 +21,7 @@ interface UserCardProps {
 
 export function UserCard({ user }: UserCardProps) {
   const { user: me } = useAuth();
-  const profileUrl = user.username ? `/u/${user.username}` : "#";
+  const profileUrl = profilePath(user);
   const avatarSrc = user.image ?? user.avatar ?? "";
 
   return (

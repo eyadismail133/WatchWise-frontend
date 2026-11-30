@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router";
+import { profilePath } from "../lib/profile";
 import { useState } from "react";
 import { LayoutGroup, motion } from "motion/react";
 import { Navbar } from "./Navbar";
@@ -35,9 +36,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     enabled: isAuthenticated,
   });
 
-  const profileLink = profile?.username
-    ? { label: "Profile", href: `/u/${profile.username}`, icon: User }
-    : null;
+  const profileLink = profile ? { label: "Profile", href: profilePath(profile), icon: User } : null;
 
   const navLinks = profileLink
     ? [...baseNavLinks.slice(0, 5), profileLink]

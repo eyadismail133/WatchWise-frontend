@@ -54,7 +54,7 @@ export default function UserSearch() {
 
         {!q && (
           <>
-            <PeopleLikeYou limit={8} className="mb-6" />
+            <PeopleLikeYou limit={8} className="mb-6" showFindLink={false} />
             <p className="text-center text-muted-foreground py-6 text-sm">
               Type to search for users by handle or name.
             </p>

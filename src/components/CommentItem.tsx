@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { profilePath } from "../lib/profile";
 import { Link } from "react-router";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { Button } from "./ui/button";
@@ -77,7 +78,7 @@ export function CommentItem({ comment, tmdbId, mediaType, depth = 0 }: CommentIt
     onError: (err) => toast.error(err.message),
   });
 
-  const profileUrl = comment.user.username ? `/u/${comment.user.username}` : "#";
+  const profileUrl = profilePath(comment.user);
 
   return (
     <div className={depth > 0 ? "ml-8 border-l-2 border-border/40 pl-4" : ""}>

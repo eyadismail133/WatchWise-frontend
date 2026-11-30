@@ -741,3 +741,20 @@ Correction to the previous record: its lint result was misread. The new
 `Search.test.tsx` had a `react-hooks/globals` error. It is fixed here
 (the probe now navigates through a button), and lint is clean.
 
+## Profile links and Find people: 2026-11-30
+
+- Every profile link now uses `profilePath(user)` (`src/lib/profile.ts`): the
+  username, or `/u/user-<id>` for people without one. Before, those links
+  pointed at `#` (the current page), so clicking a user like "rana" in Find
+  people did nothing. This covers user cards, the user menu search, feed and
+  comment avatars, friends on titles, People like you, the inbox, Wrapped and
+  notifications. The profile page uses the address from the URL for all its
+  queries. Your own menu entry opens your profile even without a username.
+- **Find people** (`/users`) is reachable again: from the account menu (with
+  **Inbox**), the mobile menu, a button on the Feed page, and a link in
+  "People like you".
+
+Checks: lint 0/0, 65 tests in 20 files (new `UserCard.test.tsx`),
+`typecheck:contract`, build, bundle check. On the production build, searching
+"ra" in Find people links rana to `/u/user-27`. Opening it needs the backend
+change deployed.

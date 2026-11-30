@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { notificationLink } from "./notifications";
 
-const actor = { username: "rana" };
+const actor = { id: 2, username: "rana" };
 
 describe("notificationLink", () => {
   it("sends each notification type somewhere useful", () => {
@@ -12,7 +12,7 @@ describe("notificationLink", () => {
   });
 
   it("falls back to the inbox when there is nothing more specific", () => {
-    expect(notificationLink({ type: "new_follower", tmdbId: null, mediaType: null, actor: { username: null } })).toBe("/inbox");
+    expect(notificationLink({ type: "new_follower", tmdbId: null, mediaType: null, actor: { id: 2, username: null } })).toBe("/u/user-2");
     expect(notificationLink({ type: "suggestion_watched", tmdbId: null, mediaType: null, actor })).toBe("/inbox");
   });
 });
