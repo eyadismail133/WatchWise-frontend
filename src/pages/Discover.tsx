@@ -322,9 +322,14 @@ export default function Discover() {
                   <div className="flex flex-1 flex-col justify-center p-6 pt-0 md:p-8 md:pl-2">
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-[#e86a5c] px-3 py-1 text-xs font-bold text-white">AI Pick</span>
-                      <span className="rounded-full bg-[#d4a843]/20 px-3 py-1 text-xs font-bold text-[#e8c866]">
-                        {aiResult.confidence}% Match
-                      </span>
+                      {aiResult.confidence != null && (
+                        <span
+                          className="rounded-full bg-[#d4a843]/20 px-3 py-1 text-xs font-bold text-[#e8c866]"
+                          title="How well its genres fit your watchlist and favorites, plus its TMDB rating"
+                        >
+                          {aiResult.confidence}% Match
+                        </span>
+                      )}
                     </div>
                     <h2 className="mb-2 font-display text-3xl font-bold md:text-4xl">{aiResult.title.title}</h2>
                     <p className="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
