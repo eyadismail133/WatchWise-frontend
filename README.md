@@ -758,3 +758,12 @@ Checks: lint 0/0, 65 tests in 20 files (new `UserCard.test.tsx`),
 `typecheck:contract`, build, bundle check. On the production build, searching
 "ra" in Find people links rana to `/u/user-27`. Opening it needs the backend
 change deployed.
+
+## Regenerate limit message: 2026-12-15
+
+The backend now limits Regenerate on the taste profile (1 a minute and 5 a
+day per person). When a press is refused (`TOO_MANY_REQUESTS`), the toast
+shows the backend's message, such as "You've regenerated your taste profile
+5 times today. You can do it again in about 19 hours.", in place of "Failed
+to regenerate — try again.". Other errors keep the old toast. The saved
+profile stays on screen. Needs the backend change deployed to see the limit.

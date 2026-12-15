@@ -205,7 +205,12 @@ export default function TasteProfile() {
       utils.movie.getAiTasteProfile.invalidate();
       toast.success("Taste profile regenerated!");
     },
-    onError: () => toast.error("Failed to regenerate — try again."),
+    onError: (error) =>
+      toast.error(
+        error.data?.code === "TOO_MANY_REQUESTS"
+          ? error.message
+          : "Failed to regenerate — try again.",
+      ),
   });
 
   if (authLoading) {
