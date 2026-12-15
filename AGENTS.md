@@ -209,3 +209,8 @@ Scroll position is handled centrally by `useScrollMemory` in `App.tsx`; don't
 add per-page `scrollTo(0)` on mount. Keep list "Load more" counts in
 `useHistoryState` so Back can restore the full list.
 
+
+Rate-limit errors (2026-12-15): when a mutation can be refused by the
+backend's AI usage limits, show `error.message` for `TOO_MANY_REQUESTS`
+(the backend writes it for users) and keep the generic text for other errors,
+as Discover's Ask box and the taste profile's Regenerate do.
