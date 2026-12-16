@@ -198,7 +198,15 @@ export default function TasteProfile() {
 
   const profileQuery = trpc.movie.getAiTasteProfile.useQuery(undefined, {
     enabled: isAuthenticated,
+    // A failed build is not retried from here: the server waits a few minutes
+    // before it asks the AI again, so an instant retry would only be refused.
+    retry: false,
   });
+  const buildError = profileQuery.error
+    ? profileQuery.error.data?.code === "TOO_MANY_REQUESTS"
+      ? profileQuery.error.message
+      : "Your taste profile couldn't be built just now. It will try again in about 10 minutes."
+    : null;
 
   const regenerate = trpc.movie.regenerateTasteProfile.useMutation({
     onSuccess: () => {
@@ -346,6 +354,15 @@ export default function TasteProfile() {
               Regenerate
             </Button>
           </div>
+
+          {buildError && (
+            <p
+              role="status"
+              className="mt-4 mx-auto max-w-md rounded-xl border border-border/50 bg-card px-4 py-3 text-sm text-muted-foreground"
+            >
+              {buildError}
+            </p>
+          )}
         </div>
 
         <motion.div
