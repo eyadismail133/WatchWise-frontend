@@ -767,3 +767,21 @@ shows the backend's message, such as "You've regenerated your taste profile
 5 times today. You can do it again in about 19 hours.", in place of "Failed
 to regenerate — try again.". Other errors keep the old toast. The saved
 profile stays on screen. Needs the backend change deployed to see the limit.
+
+## Taste profile build limit: 2026-12-16
+
+The backend now limits the automatic taste profile build that runs when the
+page opens with no fresh saved profile (1 build per 10 minutes and 3 a day per
+person), and waits 10 minutes after a failed build before asking the AI again.
+The page no longer retries a failed build on its own (`retry: false` on
+`movie.getAiTasteProfile`), since that retry would only be refused. When the
+build fails or is refused, a short note under the header says so (the
+backend's message for `TOO_MANY_REQUESTS`, a fixed message otherwise); the
+placeholder profile still shows below it. When the backend has an older saved
+profile, it returns that instead and no note shows. Needs the backend change
+deployed to see the limit.
+
+Checks: lint clean, 69 tests in 21 files (new `TasteProfile.test.tsx`: no
+automatic retry, the limit message, the fixed message, no note on success),
+`typecheck:contract`, build. The contract snapshot changes only its source
+hash (no type change).

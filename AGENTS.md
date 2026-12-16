@@ -214,3 +214,8 @@ Rate-limit errors (2026-12-15): when a mutation can be refused by the
 backend's AI usage limits, show `error.message` for `TOO_MANY_REQUESTS`
 (the backend writes it for users) and keep the generic text for other errors,
 as Discover's Ask box and the taste profile's Regenerate do.
+
+Taste profile build (2026-12-16): queries that make the backend ask the AI on
+page load (`movie.getAiTasteProfile`) use `retry: false`, because the backend
+waits a few minutes after a failed build and an instant retry is refused.
+Show the same kind of note for their errors instead of a silent placeholder.
