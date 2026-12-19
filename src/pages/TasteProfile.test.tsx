@@ -5,6 +5,14 @@ import { MemoryRouter } from "react-router";
 import TasteProfile from "./TasteProfile";
 
 const profileQuery = vi.fn();
+const toastError = vi.fn();
+
+type MutationOptions = {
+  onError: (error: { message: string; data?: { code?: string } }) => void;
+};
+let mutationOptions: MutationOptions | undefined;
+
+vi.mock("sonner", () => ({ toast: { error: (m: string) => toastError(m), success: vi.fn() } }));
 
 // jsdom has no canvas; the radar chart skips drawing when there is no context.
 HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext;
@@ -13,7 +21,12 @@ vi.mock("../providers/trpcClient", () => ({
   trpc: {
     movie: {
       getAiTasteProfile: { useQuery: (...a: unknown[]) => profileQuery(...a) },
-      regenerateTasteProfile: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      regenerateTasteProfile: {
+        useMutation: (options: MutationOptions) => {
+          mutationOptions = options;
+          return { mutate: vi.fn(), isPending: false };
+        },
+      },
     },
     useUtils: () => ({ movie: { getAiTasteProfile: { invalidate: vi.fn() } } }),
   },
@@ -33,6 +46,8 @@ function renderPage() {
 afterEach(() => {
   cleanup();
   profileQuery.mockReset();
+  toastError.mockReset();
+  mutationOptions = undefined;
 });
 
 describe("TasteProfile build errors", () => {
@@ -81,5 +96,33 @@ describe("TasteProfile build errors", () => {
     renderPage();
     expect(screen.queryByRole("status")).toBeNull();
     expect(screen.getByText("Night Owl")).toBeTruthy();
+  });
+});
+
+describe("TasteProfile Regenerate errors", () => {
+  const loaded = {
+    isLoading: false,
+    error: null,
+    data: {
+      narrative: 70, visual: 60, emotional: 55, pacing: 40, era: 30, breadth: 20,
+      topGenres: ["Crime"], topMoods: ["tense"], personality: "Night Owl", summary: "Saved summary.",
+    },
+  };
+
+  it("says the current profile is kept when Regenerate fails", () => {
+    profileQuery.mockReturnValue(loaded);
+    renderPage();
+    mutationOptions!.onError({ message: "boom", data: { code: "INTERNAL_SERVER_ERROR" } });
+    expect(toastError).toHaveBeenCalledWith("Couldn't regenerate just now. Your current profile is kept.");
+  });
+
+  it("shows the backend's message when Regenerate is refused by the limit", () => {
+    profileQuery.mockReturnValue(loaded);
+    renderPage();
+    mutationOptions!.onError({
+      message: "Your taste profile was just regenerated. Try again in 40 seconds.",
+      data: { code: "TOO_MANY_REQUESTS" },
+    });
+    expect(toastError).toHaveBeenCalledWith("Your taste profile was just regenerated. Try again in 40 seconds.");
   });
 });

@@ -217,7 +217,7 @@ export default function TasteProfile() {
       toast.error(
         error.data?.code === "TOO_MANY_REQUESTS"
           ? error.message
-          : "Failed to regenerate — try again.",
+          : "Couldn't regenerate just now. Your current profile is kept.",
       ),
   });
 
