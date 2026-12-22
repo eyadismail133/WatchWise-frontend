@@ -90,5 +90,10 @@
     "vite": "^7.2.4",
     "vitest": "^4.0.16",
     "zod-v3": "npm:zod@^3.25.76"
+  },
+  "overrides": {
+    "jsdom": {
+      "parse5": "^8.1.1"
+    }
   }
 }
